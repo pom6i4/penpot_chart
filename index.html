@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penpot Chart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/src/ui.css" />
+</head>
+
+<body style="overflow-y:auto;">
+  <div id="app">
+
+    <!-- Chart Type Selector -->
+    <section class="section">
+      <div class="section-header-row">
+        <label class="section-label">Chart Type</label>
+        <span id="data-count" class="header-badge">0 items</span>
+      </div>
+      <div class="chart-types">
+        <button class="chart-type-btn active" data-type="donut" title="Donut / Pie">
+          <svg width="20" height="20" viewBox="0 0 20 20">
+            <circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="3" />
+            <circle cx="10" cy="10" r="4" fill="var(--bg)" />
+            <path d="M10 2 A8 8 0 0 1 18 10 L14 10 A4 4 0 0 0 10 6 Z" fill="currentColor" opacity="0.6" />
+          </svg>
+          <span>Donut</span>
+        </button>
+        <button class="chart-type-btn" data-type="bar" title="Bar">
+          <svg width="20" height="20" viewBox="0 0 20 20">
+            <rect x="2" y="8" width="4" height="10" rx="1" fill="currentColor" opacity="0.5" />
+            <rect x="8" y="4" width="4" height="14" rx="1" fill="currentColor" opacity="0.7" />
+            <rect x="14" y="6" width="4" height="12" rx="1" fill="currentColor" />
+          </svg>
+          <span>Bar</span>
+        </button>
+        <button class="chart-type-btn" data-type="line" title="Line">
+          <svg width="20" height="20" viewBox="0 0 20 20">
+            <polyline points="2,16 6,8 10,12 14,4 18,9" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="6" cy="8" r="2" fill="currentColor" />
+            <circle cx="14" cy="4" r="2" fill="currentColor" />
+          </svg>
+          <span>Line</span>
+        </button>
+        <button class="chart-type-btn" data-type="area" title="Area">
+          <svg width="20" height="20" viewBox="0 0 20 20">
+            <path d="M2,18 L2,14 L6,8 L10,12 L14,4 L18,9 L18,18 Z" fill="currentColor" opacity="0.25" />
+            <polyline points="2,14 6,8 10,12 14,4 18,9" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span>Area</span>
+        </button>
+        <button class="chart-type-btn" data-type="radar" title="Radar">
+          <svg width="20" height="20" viewBox="0 0 20 20">
+            <polygon points="10,2 17,7 15,16 5,16 3,7" fill="none" stroke="currentColor" stroke-width="1"
+              opacity="0.3" />
+            <polygon points="10,5 14,8 13,14 7,14 6,8" fill="currentColor" opacity="0.3" stroke="currentColor"
+              stroke-width="1.5" />
+          </svg>
+          <span>Radar</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Data Table -->
+    <section class="section">
+      <label class="section-label">Data</label>
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th></th>
+              <th>Label</th>
+              <th>Value</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="data-tbody"></tbody>
+        </table>
+      </div>
+      <div class="data-actions">
+        <button id="btn-add-row" class="btn btn-sm">+ Add</button>
+        <button id="btn-random" class="btn btn-sm">🎲 Random</button>
+        <button id="btn-paste" class="btn btn-sm">📋 Paste CSV</button>
+      </div>
+      <textarea id="paste-area" class="paste-area" style="display:none" placeholder="Paste CSV or JSON data here…"
+        rows="4"></textarea>
+      <button id="btn-parse" class="btn btn-sm btn-parse" style="display:none">Parse</button>
+    </section>
+
+    <!-- Style (collapsible, open by default) -->
+    <details class="accordion" open>
+      <summary class="accordion-header">Style</summary>
+      <div class="accordion-body">
+        <div class="field">
+          <label class="field-label">Palette</label>
+          <div class="palette-header">
+            <select id="palette-select" class="field-select palette-select"></select>
+            <button id="btn-delete-palette" class="btn-icon" title="Delete preset">🗑</button>
+          </div>
+          <div id="palette-preview" class="palette-preview"></div>
+          <div id="palette-save-row" class="palette-save-row" style="display:none">
+            <input id="preset-name" class="field-input" type="text" placeholder="Preset name…" />
+            <button id="btn-save-palette" class="btn btn-sm">Save</button>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Title</label>
+          <input id="chart-title" class="field-input" type="text" placeholder="Chart title (optional)" />
+        </div>
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" id="opt-labels" checked /><span>Labels</span></label>
+          <label class="toggle"><input type="checkbox" id="opt-values" checked /><span>Values</span></label>
+          <label class="toggle"><input type="checkbox" id="opt-legend" checked /><span>Legend</span></label>
+          <label class="toggle"><input type="checkbox" id="opt-grid" checked /><span>Grid</span></label>
+        </div>
+      </div>
+    </details>
+
+    <!-- Design (collapsible, collapsed by default) -->
+    <details class="accordion">
+      <summary class="accordion-header">Design</summary>
+      <div class="accordion-body">
+        <!-- Donut-only -->
+        <div class="slider-field design-ctrl" data-charts="donut">
+          <label class="field-label">Ring Thickness <span id="val-thickness" class="slider-val">45%</span></label>
+          <input id="opt-thickness" type="range" min="10" max="100" value="45" class="slider" />
+        </div>
+        <div class="slider-field design-ctrl" data-charts="donut">
+          <label class="field-label">Segment Gap <span id="val-gap" class="slider-val">2°</span></label>
+          <input id="opt-gap" type="range" min="0" max="10" value="2" class="slider" />
+        </div>
+        <div class="slider-field design-ctrl" data-charts="donut">
+          <label class="field-label">Start Angle <span id="val-angle" class="slider-val">0°</span></label>
+          <input id="opt-angle" type="range" min="0" max="360" value="0" step="15" class="slider" />
+        </div>
+        <!-- Bar-only -->
+        <div class="slider-field design-ctrl" data-charts="bar">
+          <label class="field-label">Bar Gap <span id="val-bargap" class="slider-val">8px</span></label>
+          <input id="opt-bargap" type="range" min="0" max="24" value="8" class="slider" />
+        </div>
+        <div class="slider-field design-ctrl" data-charts="bar">
+          <label class="field-label">Corner Radius <span id="val-barcorner" class="slider-val">3px</span></label>
+          <input id="opt-barcorner" type="range" min="0" max="12" value="3" class="slider" />
+        </div>
+        <!-- Line/Area/Radar shared -->
+        <div class="slider-field design-ctrl" data-charts="line,area,radar">
+          <label class="field-label">Line Width <span id="val-linewidth" class="slider-val">2.5</span></label>
+          <input id="opt-linewidth" type="range" min="1" max="6" value="2.5" step="0.5" class="slider" />
+        </div>
+        <div class="slider-field design-ctrl" data-charts="line,radar">
+          <label class="field-label">Point Size <span id="val-pointsize" class="slider-val">4</span></label>
+          <input id="opt-pointsize" type="range" min="0" max="10" value="4" class="slider" />
+        </div>
+        <div class="slider-field design-ctrl" data-charts="area,radar">
+          <label class="field-label">Fill Opacity <span id="val-fillopacity" class="slider-val">25%</span></label>
+          <input id="opt-fillopacity" type="range" min="0" max="100" value="25" class="slider" />
+        </div>
+        <div class="slider-field design-ctrl" data-charts="radar">
+          <label class="field-label">Grid Levels <span id="val-gridlevels" class="slider-val">3</span></label>
+          <input id="opt-gridlevels" type="range" min="2" max="8" value="3" class="slider" />
+        </div>
+        <label class="toggle design-ctrl" data-charts="line,area">
+          <input type="checkbox" id="opt-smooth" /><span>Smooth Curve</span>
+        </label>
+        <!-- Typography (all types) -->
+        <div class="design-row">
+          <div class="design-col">
+            <label class="field-label">Font Size <span id="val-fontsize" class="slider-val">12px</span></label>
+            <input id="opt-fontsize" type="range" min="8" max="24" value="12" class="slider" />
+          </div>
+          <div class="design-col design-col-narrow">
+            <label class="field-label">Weight</label>
+            <select id="opt-fontweight" class="field-select field-select-sm">
+              <option value="400">Regular</option>
+              <option value="600" selected>Semi-Bold</option>
+              <option value="700">Bold</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Font Family</label>
+          <select id="opt-fontfamily" class="field-select">
+            <option value="sourcesanspro">Source Sans Pro</option>
+          </select>
+        </div>
+      </div>
+    </details>
+
+    <!-- Size + Generate (always visible) -->
+    <section class="section section-bottom">
+      <div class="generate-row">
+        <div class="size-row">
+          <div class="size-field">
+            <label class="field-label">W</label>
+            <input id="chart-width" class="field-input field-input-sm" type="number" value="600" min="200" max="2000" />
+          </div>
+          <span class="size-x">×</span>
+          <div class="size-field">
+            <label class="field-label">H</label>
+            <input id="chart-height" class="field-input field-input-sm" type="number" value="400" min="200"
+              max="2000" />
+          </div>
+        </div>
+        <button id="btn-generate" class="btn btn-generate">Generate</button>
+      </div>
+      <div id="status" class="status"></div>
+    </section>
+
+  </div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+
+</html>

@@ -1,0 +1,318 @@
+/**
+ * plugin.ts — Penpot sandbox executor for penpot-chart.
+ *
+ * Runs inside Penpot's SES sandbox. Receives chart specs from the UI,
+ * calls Penpot API to create native shapes on the canvas.
+ */
+
+import type { PluginMessage } from "./types";
+import type { ChartOp } from "./charts/donut";
+import { buildDonutChart } from "./charts/donut";
+import { buildBarChart } from "./charts/bar";
+import { buildLineChart } from "./charts/line";
+import { buildAreaChart } from "./charts/area";
+import { buildRadarChart } from "./charts/radar";
+
+// Open the plugin UI panel
+// Use absolute URL so it works when deployed on the same domain as Penpot
+const pluginBase = "/plugins/chart/";
+penpot.ui.open("Penpot Chart", `${pluginBase}index.html?theme=${penpot.theme}`, {
+    width: 360,
+    height: 900,
+});
+
+// Sync theme when Penpot switches light/dark
+penpot.on("themechange", (newTheme: string) => {
+    penpot.ui.sendMessage({ kind: "themechange", theme: newTheme });
+});
+
+// Send available fonts to UI (after a small delay to ensure UI is loaded)
+setTimeout(() => {
+    try {
+        const fonts = penpot.fonts.all.map((f: any) => ({
+            name: f.name,
+            fontId: f.fontId,
+            fontFamily: f.fontFamily,
+            variants: (f.variants || []).map((v: any) => ({
+                fontWeight: v.fontWeight,
+                fontStyle: v.fontStyle,
+            })),
+        }));
+        penpot.ui.sendMessage({ kind: "fonts", fonts });
+    } catch (err) {
+        console.warn("[penpot-chart] Could not load fonts:", err);
+    }
+}, 500);
+
+// ─── Selection change listener ────────────────────────────
+
+penpot.on("selectionchange", () => {
+    const sel = penpot.selection;
+    if (sel.length === 1 && sel[0].name?.startsWith("Chart: ")) {
+        const group = sel[0];
+        const specJson = group.getPluginData("chart-spec");
+        let spec: ChartSpec | null = null;
+        try {
+            if (specJson) spec = JSON.parse(specJson);
+        } catch (e) {
+            console.warn("[penpot-chart] Bad pluginData:", e);
+        }
+        penpot.ui.sendMessage({
+            kind: "chart-selected",
+            spec,
+            groupId: group.id,
+            x: group.x,
+            y: group.y,
+        });
+    } else {
+        penpot.ui.sendMessage({ kind: "chart-deselected" });
+    }
+});
+
+// ─── Build chart from spec ────────────────────────────────
+
+function buildFromSpec(spec: ChartSpec): ChartOp[] {
+    switch (spec.type) {
+        case "donut": return buildDonutChart(spec);
+        case "bar": return buildBarChart(spec);
+        case "line": return buildLineChart(spec);
+        case "area": return buildAreaChart(spec);
+        case "radar": return buildRadarChart(spec);
+        default: return buildDonutChart(spec);
+    }
+}
+
+// ─── Listen for messages from the UI ──────────────────────
+
+penpot.ui.onMessage<PluginMessage>((message) => {
+    if (message.kind === "generate" || message.kind === "update") {
+        try {
+            const spec = message.spec;
+            let overrideX: number | undefined;
+            let overrideY: number | undefined;
+
+            // If updating, delete the old group and reuse its position
+            if (message.kind === "update" && message.groupId) {
+                const page = penpot.currentPage;
+                if (page) {
+                    const oldGroup = page.findShapes().find((s: any) => s.id === message.groupId);
+                    if (oldGroup) {
+                        overrideX = oldGroup.x;
+                        overrideY = oldGroup.y;
+                        try { oldGroup.remove(); } catch (e) {
+                            console.warn("[penpot-chart] Could not remove old group:", e);
+                        }
+                    }
+                }
+            }
+
+            const ops = buildFromSpec(spec);
+            const result = executeOps(ops, spec.width, spec.height, spec.title || spec.type, spec.fontFamily, overrideX);
+
+            // Store spec on the created group for future editing
+            if (result.group) {
+                result.group.setPluginData("chart-spec", JSON.stringify(spec));
+                result.group.setPluginData("chart-version", "1.3.0");
+                // If updating, move group to exact old position
+                if (overrideY !== undefined) {
+                    result.group.y = overrideY;
+                }
+            }
+
+            penpot.ui.sendMessage({
+                kind: "result",
+                success: true,
+                elementCount: result.count,
+            });
+        } catch (error) {
+            const msg = error instanceof Error ? error.message : String(error);
+            console.error("[penpot-chart] Generation error:", msg);
+            penpot.ui.sendMessage({
+                kind: "result",
+                success: false,
+                elementCount: 0,
+                error: msg,
+            });
+        }
+    }
+});
+
+/**
+ * Execute chart operations against the Penpot API.
+ * Creates a board (frame) containing all chart elements.
+ */
+function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: string, fontId?: string, overrideX?: number): { count: number; group: any } {
+    const page = penpot.currentPage;
+    if (!page) return { count: 0, group: null };
+
+    // Find position for the new chart — offset to the right of existing content
+    let offsetX = 0;
+    try {
+        const boards = page.findShapes({ type: "board" });
+        for (const b of boards) {
+            const right = (b.x || 0) + (b.width || 0);
+            if (right > offsetX) offsetX = right;
+        }
+        // Also check top-level groups
+        const groups = page.findShapes({ type: "group" });
+        for (const g of groups) {
+            const right = (g.x || 0) + (g.width || 0);
+            if (right > offsetX) offsetX = right;
+        }
+        if (offsetX > 0) offsetX += 100;
+    } catch (_) {
+        // Fallback: place at origin
+    }
+    if (overrideX !== undefined) offsetX = overrideX;
+
+    // Create chart elements, bucket by group
+    const groupBuckets: Map<string, any[]> = new Map();
+    const ungrouped: any[] = [];
+
+    for (const op of ops) {
+        try {
+            let shape: any = null;
+            switch (op.kind) {
+                case "create_shape_svg": {
+                    shape = penpot.createShapeFromSvg(op.svg);
+                    if (shape) {
+                        shape.name = op.name;
+                        shape.x = offsetX + op.x;
+                        shape.y = op.y;
+                    }
+                    break;
+                }
+
+                case "create_text": {
+                    shape = penpot.createText(op.text);
+                    if (shape) {
+                        shape.name = op.name;
+                        shape.x = offsetX + op.x;
+                        shape.y = op.y;
+                        shape.growType = "auto-width";
+                        try {
+                            const range = shape.getRange(0, op.text.length);
+                            if (range) {
+                                if (op.fontSize) (range as any).fontSize = op.fontSize;
+                                if (op.fontWeight) (range as any).fontWeight = op.fontWeight;
+                                // Apply font family from spec
+                                if (fontId) {
+                                    (range as any).fontId = fontId;
+                                    const font = penpot.fonts.all.find((f: any) => f.fontId === fontId);
+                                    if (font) (range as any).fontFamily = font.fontFamily;
+                                }
+                                if (op.color) {
+                                    range.fills = [{ fillColor: op.color, fillOpacity: 1 }];
+                                }
+                            }
+                        } catch (_) {
+                            if (op.color) {
+                                try { shape.fills = [{ fillColor: op.color, fillOpacity: 1 }]; } catch (__) { }
+                            }
+                        }
+                    }
+                    break;
+                }
+
+                case "create_rect": {
+                    shape = penpot.createRectangle();
+                    if (shape) {
+                        shape.name = op.name;
+                        shape.x = offsetX + op.x;
+                        shape.y = op.y;
+                        shape.resize(op.width, op.height);
+                        shape.fills = [{ fillColor: op.fill, fillOpacity: 1 }];
+                        if (op.cornerRadius) shape.borderRadius = op.cornerRadius;
+                    }
+                    break;
+                }
+            }
+
+            if (shape) {
+                const groupName = (op as any).group;
+                if (groupName) {
+                    if (!groupBuckets.has(groupName)) groupBuckets.set(groupName, []);
+                    groupBuckets.get(groupName)!.push(shape);
+                } else {
+                    ungrouped.push(shape);
+                }
+            }
+        } catch (opErr) {
+            console.warn("[penpot-chart] Op failed:", op.kind, opErr);
+        }
+    }
+
+    // Create sub-groups, then wrap all in a chart group
+    const allSubGroupsAndShapes: any[] = [];
+
+    // Desired sub-group order for a clean layer panel
+    const groupOrder = ["Title", "Segments", "Values", "Center", "Grid", "Axes", "Legend"];
+    const orderedKeys = groupOrder.filter(k => groupBuckets.has(k));
+    for (const k of groupBuckets.keys()) {
+        if (!orderedKeys.includes(k)) orderedKeys.push(k);
+    }
+
+    // Group emoji prefixes for fallback naming
+    const groupIcons: Record<string, string> = {
+        Title: "📌", Segments: "🍩", Values: "🔢",
+        Center: "⊙", Grid: "▦", Axes: "📐", Legend: "◻",
+    };
+
+    for (const key of orderedKeys) {
+        const shapes = groupBuckets.get(key)!;
+        if (shapes.length === 0) continue;
+
+        let grouped = false;
+        if (shapes.length > 1) {
+            try {
+                const subGroup = penpot.group(shapes);
+                if (subGroup) {
+                    subGroup.name = key;
+                    allSubGroupsAndShapes.push(subGroup);
+                    grouped = true;
+                    console.log(`[penpot-chart] Sub-group "${key}" created with ${shapes.length} elements`);
+                }
+            } catch (err) {
+                console.warn(`[penpot-chart] Sub-group "${key}" failed:`, err);
+            }
+        }
+
+        if (!grouped) {
+            // Fallback: prefix element names so they're visually grouped in layers
+            const icon = groupIcons[key] || "▸";
+            for (const s of shapes) {
+                try {
+                    if (!s.name.startsWith(key)) {
+                        s.name = `${icon} ${s.name}`;
+                    }
+                } catch (_) { }
+                allSubGroupsAndShapes.push(s);
+            }
+        }
+    }
+
+    allSubGroupsAndShapes.push(...ungrouped);
+
+    // Main chart group
+    let mainGroup: any = null;
+    if (allSubGroupsAndShapes.length > 0) {
+        try {
+            const chartGroup = penpot.group(allSubGroupsAndShapes);
+            if (chartGroup) {
+                chartGroup.name = `Chart: ${chartName}`;
+                mainGroup = chartGroup;
+            }
+        } catch (err) {
+            console.warn("[penpot-chart] Main group failed:", err);
+        }
+    }
+
+    // Center viewport
+    try {
+        penpot.viewport.center = { x: offsetX + chartW / 2, y: chartH / 2 };
+    } catch (_) { }
+
+    const total = [...groupBuckets.values()].reduce((s, a) => s + a.length, 0) + ungrouped.length;
+    console.log(`[penpot-chart] Created ${total} elements "${chartName}"`);
+    return { count: total, group: mainGroup };
+}

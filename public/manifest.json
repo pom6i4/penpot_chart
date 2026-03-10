@@ -1,0 +1,10 @@
+{
+    "name": "Penpot Chart",
+    "description": "Create beautiful charts: Bar, Donut, Line, Area, Radar — from your data or random samples",
+    "code": "plugin.js",
+    "icon": "icon.svg",
+    "permissions": [
+        "content:read",
+        "content:write"
+    ]
+}
