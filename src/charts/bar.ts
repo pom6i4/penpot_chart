@@ -22,8 +22,24 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
     const chartH = height - titleHeight - padding * 2 - labelHeight;
 
     const maxVal = Math.max(...data.map((d) => d.value));
-    const barGap = spec.barGap ?? Math.max(4, chartW * 0.08 / data.length);
-    const barWidth = (chartW - barGap * (data.length + 1)) / data.length;
+
+    // Bar gap as percentage of chart width (0% = no gap at all)
+    const gapPercent = spec.barGap ?? 20;
+    const totalGapWidth = chartW * (gapPercent / 100);
+    const gapPerSlot = data.length > 1 ? totalGapWidth / (data.length + 1) : totalGapWidth / 2;
+    const slotWidth = data.length > 1
+        ? (chartW - totalGapWidth) / data.length
+        : chartW - totalGapWidth;
+
+    // Bar width as percentage of slot width
+    const barWidthPct = spec.barWidthPercent ?? 80;
+    const barWidth = Math.max(1, slotWidth * (barWidthPct / 100));
+    const barInsetX = (slotWidth - barWidth) / 2;
+
+    const baseFontSize = spec.fontSize ?? 12;
+    const userFontWeight = spec.fontWeight ?? "600";
+    const strokeCol = spec.strokeColor || "";
+    const strokeW = spec.strokeWidth ?? 0;
 
     // Title
     if (title) {
@@ -34,8 +50,8 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
             y: 8,
             width: width - padding * 2,
             height: 32,
-            fontSize: 18,
-            fontWeight: "600",
+            fontSize: baseFontSize + 6,
+            fontWeight: userFontWeight,
             color: "#333333",
             name: "Title",
         });
@@ -43,7 +59,8 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
 
     // Grid lines
     if (showGrid) {
-        const gridLines = 5;
+        const gridLines = spec.gridLines ?? 5;
+        const gridColor = spec.gridColor || "#EEEEEE";
         for (let i = 0; i <= gridLines; i++) {
             const y = chartY + chartH - (i / gridLines) * chartH;
             const val = Math.round((maxVal * i) / gridLines);
@@ -70,7 +87,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     y: y,
                     width: chartW,
                     height: 1,
-                    fill: "#EEEEEE",
+                    fill: gridColor,
                     name: `Grid ${i}`,
                 });
             }
@@ -81,8 +98,13 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
     data.forEach((dp, i) => {
         const color = dp.color || getColor(palette, i);
         const barH = scale(dp.value, 0, maxVal, 0, chartH);
-        const barX = chartX + barGap + i * (barWidth + barGap);
+        const barX = chartX + gapPerSlot + i * (slotWidth + gapPerSlot) + barInsetX;
         const barY = chartY + chartH - barH;
+
+        // Corner radius: percentage of max possible (min(width,height)/2)
+        const barCornerPct = spec.barCornerRadius ?? 5;
+        const maxBarCorner = Math.min(barWidth, barH) / 2;
+        const barCorner = Math.round(maxBarCorner * (barCornerPct / 100));
 
         // Bar
         ops.push({
@@ -92,7 +114,9 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
             width: barWidth,
             height: barH,
             fill: color,
-            cornerRadius: spec.barCornerRadius ?? 3,
+            cornerRadius: barCorner,
+            strokeColor: strokeW > 0 ? strokeCol : undefined,
+            strokeWidth: strokeW > 0 ? strokeW : undefined,
             name: `Bar: ${dp.label}`,
         });
 
@@ -106,7 +130,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                 width: barWidth,
                 height: 16,
                 fontSize: 11,
-                fontWeight: "600",
+                fontWeight: userFontWeight,
                 color: "#555555",
                 align: "center",
                 name: `Value: ${dp.label}`,

@@ -20,6 +20,10 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
     const outerR = chartSize / 2 - 20; // leave room for labels
     const maxVal = Math.max(...data.map((d) => d.value));
     const color = getColor(palette, 0);
+    const baseFontSize = spec.fontSize ?? 12;
+    const userFontWeight = spec.fontWeight ?? "600";
+    const strokeCol = spec.strokeColor || "";
+    const strokeW = spec.strokeWidth ?? 0;
 
     // Title
     if (title) {
@@ -30,8 +34,8 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
             y: 8,
             width: width - padding * 2,
             height: 32,
-            fontSize: 18,
-            fontWeight: "600",
+            fontSize: baseFontSize + 6,
+            fontWeight: userFontWeight,
             color: "#333333",
             name: "Title",
         });
@@ -39,6 +43,7 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
 
     // Grid rings
     const gridLevels = spec.gridLevels ?? 3;
+    const gridColor = spec.gridColor || "#EEEEEE";
     const gridPaths: string[] = [];
     for (let g = 1; g <= gridLevels; g++) {
         const r = (outerR * g) / gridLevels;
@@ -47,14 +52,14 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
             return polarToCartesian(cx, cy, r, angle + 90);
         });
         const path = ringPoints.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ") + " Z";
-        gridPaths.push(`<path d="${path}" fill="none" stroke="#E0E0E0" stroke-width="1" />`);
+        gridPaths.push(`<path d="${path}" fill="none" stroke="${gridColor}" stroke-width="1" />`);
     }
 
     // Axis lines
     const axisLines = data.map((_, i) => {
         const angle = (360 / data.length) * i - 90;
         const end = polarToCartesian(cx, cy, outerR, angle + 90);
-        return `<line x1="${cx}" y1="${cy}" x2="${end.x}" y2="${end.y}" stroke="#E8E8E8" stroke-width="1" />`;
+        return `<line x1="${cx}" y1="${cy}" x2="${end.x}" y2="${end.y}" stroke="${gridColor}" stroke-width="1" />`;
     });
 
     // Data polygon
@@ -69,10 +74,19 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
     const lineW = spec.lineWidth ?? 2;
     const dotR = spec.pointSize ?? 4;
 
+    // Build stroke for data polygon
+    let dataStrokeAttr = `stroke="${color}" stroke-width="${lineW}"`;
+    // Optional extra outline behind the data polygon
+    let outlineEl = "";
+    if (strokeW > 0 && strokeCol) {
+        outlineEl = `<path d="${dataPath}" fill="none" stroke="${strokeCol}" stroke-width="${lineW + strokeW * 2}" />`;
+    }
+
     const svgContent = [
         ...gridPaths,
         ...axisLines,
-        `<path d="${dataPath}" fill="${color}" fill-opacity="${fillOp}" stroke="${color}" stroke-width="${lineW}" />`,
+        outlineEl,
+        `<path d="${dataPath}" fill="${color}" fill-opacity="${fillOp}" ${dataStrokeAttr} />`,
         ...(dotR > 0 ? dataPoints.map(
             (p) => `<circle cx="${p.x}" cy="${p.y}" r="${dotR}" fill="${color}" stroke="white" stroke-width="2" />`
         ) : []),
@@ -119,7 +133,7 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
                 width: 28,
                 height: 14,
                 fontSize: 10,
-                fontWeight: "600",
+                fontWeight: userFontWeight,
                 color: "#555555",
                 align: "center",
                 name: `Value: ${data[i].label}`,

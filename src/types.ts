@@ -19,19 +19,26 @@ export interface ChartSpec {
     showValues: boolean;
     showLegend: boolean;
     showGrid: boolean;
+    gridColor: string;        // grid line color (hex), default #EEEEEE
+    gridLines: number;        // number of horizontal grid lines (2–20), default 5
     // Donut-specific
     donutThickness: number;   // 0–100, % of outer radius used for ring (100 = pie)
     segmentGap: number;       // degrees between segments
+    segmentCornerRadius: number; // corner radius on segments (0–999)
     startAngle: number;       // degrees, starting position
     // Bar-specific
-    barGap: number;           // gap between bars in px (4–20)
-    barCornerRadius: number;  // bar corner radius in px (0–12)
+    barGap: number;           // gap between bars as % of chart width (0–100)
+    barCornerRadius: number;  // bar corner radius in px (0–999)
+    barWidthPercent: number;  // bar width as % of available slot (10–100)
     // Line/Area/Radar shared
-    lineWidth: number;        // stroke width (1–6)
-    pointSize: number;        // data point dot radius (0–10, 0=hidden)
+    lineWidth: number;        // stroke width (1–128)
+    pointSize: number;        // data point dot radius (0–128, 0=hidden)
     fillOpacity: number;      // area/radar fill opacity (0–100%)
     curveSmooth: boolean;     // smooth curves for line/area
     gridLevels: number;       // radar grid rings (2–8)
+    // Stroke (all chart types)
+    strokeColor: string;      // stroke/outline color (hex)
+    strokeWidth: number;      // stroke/outline width (0–10, 0=no stroke)
     // Typography (all types)
     fontSize: number;         // base font size in px
     fontFamily: string;       // font family name

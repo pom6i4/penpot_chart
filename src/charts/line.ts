@@ -1,7 +1,7 @@
 import type { ChartSpec } from "../types";
 import type { ChartOp } from "./donut";
 import { getColor } from "../data/palettes";
-import { scale, polylinePath, wrapSVG } from "./utils";
+import { scale, polylinePath, smoothPath, wrapSVG } from "./utils";
 
 /**
  * Build a line chart as Penpot operations.
@@ -24,6 +24,10 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
     const maxVal = Math.max(...data.map((d) => d.value));
     const minVal = Math.min(0, ...data.map((d) => d.value));
     const color = getColor(palette, 0);
+    const baseFontSize = spec.fontSize ?? 12;
+    const userFontWeight = spec.fontWeight ?? "600";
+    const strokeCol = spec.strokeColor || "";
+    const strokeW = spec.strokeWidth ?? 0;
 
     // Title
     if (title) {
@@ -34,8 +38,8 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
             y: 8,
             width: width - padding * 2,
             height: 32,
-            fontSize: 18,
-            fontWeight: "600",
+            fontSize: baseFontSize + 6,
+            fontWeight: userFontWeight,
             color: "#333333",
             name: "Title",
         });
@@ -43,7 +47,8 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
 
     // Grid
     if (showGrid) {
-        const gridLines = 5;
+        const gridLines = spec.gridLines ?? 5;
+        const gridColor = spec.gridColor || "#EEEEEE";
         for (let i = 0; i <= gridLines; i++) {
             const y = chartY + chartH - (i / gridLines) * chartH;
             const val = Math.round(minVal + ((maxVal - minVal) * i) / gridLines);
@@ -66,7 +71,7 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
                     y: y,
                     width: chartW,
                     height: 1,
-                    fill: "#EEEEEE",
+                    fill: gridColor,
                     name: `Grid ${i}`,
                 });
             }
@@ -79,12 +84,21 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
         y: chartY + chartH - scale(dp.value, minVal, maxVal, 0, chartH),
     }));
 
-    // Line as SVG path
-    const pathD = polylinePath(points);
+    // Line as SVG path — smooth or linear
+    const pathD = spec.curveSmooth ? smoothPath(points) : polylinePath(points);
+    const lineW = spec.lineWidth ?? 2.5;
+
+    // Build optional outline stroke for the line
+    let outlineEl = "";
+    if (strokeW > 0 && strokeCol) {
+        outlineEl = `<path d="${pathD}" fill="none" stroke="${strokeCol}" stroke-width="${lineW + strokeW * 2}" stroke-linecap="round" stroke-linejoin="round" />`;
+    }
+
     const lineSvg = wrapSVG(
         width,
         height,
-        `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="${spec.lineWidth ?? 2.5}" stroke-linecap="round" stroke-linejoin="round" />`
+        outlineEl +
+        `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="${lineW}" stroke-linecap="round" stroke-linejoin="round" />`
     );
     ops.push({
         kind: "create_shape_svg",
@@ -125,7 +139,7 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
                 width: 36,
                 height: 14,
                 fontSize: 10,
-                fontWeight: "600",
+                fontWeight: userFontWeight,
                 color: "#555555",
                 align: "center",
                 name: `Value: ${data[i].label}`,

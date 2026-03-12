@@ -143,21 +143,31 @@ function init() {
     const sliders: Array<[string, string, string]> = [
         ["opt-thickness", "val-thickness", "%"],
         ["opt-gap", "val-gap", "°"],
+        ["opt-segcorner", "val-segcorner", "%"],
         ["opt-angle", "val-angle", "°"],
         ["opt-fontsize", "val-fontsize", "px"],
-        ["opt-bargap", "val-bargap", "px"],
-        ["opt-barcorner", "val-barcorner", "px"],
-        ["opt-linewidth", "val-linewidth", ""],
-        ["opt-pointsize", "val-pointsize", ""],
-        ["opt-fillopacity", "val-fillopacity", "%"],
+        ["opt-bargap", "val-bargap", "%"],
+        ["opt-barwidth", "val-barwidth", "%"],
+        ["opt-barcorner", "val-barcorner", "%"],
+        ["opt-linewidth-line", "val-linewidth-line", ""],
+        ["opt-linewidth-area", "val-linewidth-area", ""],
+        ["opt-linewidth-radar", "val-linewidth-radar", ""],
+        ["opt-pointsize-line", "val-pointsize-line", ""],
+        ["opt-pointsize-radar", "val-pointsize-radar", ""],
+        ["opt-fillopacity-area", "val-fillopacity-area", "%"],
+        ["opt-fillopacity-radar", "val-fillopacity-radar", "%"],
         ["opt-gridlevels", "val-gridlevels", ""],
+        ["opt-gridlines", "val-gridlines", ""],
+        ["opt-strokewidth", "val-strokewidth", ""],
     ];
     for (const [sliderId, labelId, suffix] of sliders) {
-        const slider = $(sliderId) as HTMLInputElement;
-        const label = $(labelId);
-        slider.addEventListener("input", () => {
-            label.textContent = `${slider.value}${suffix}`;
-        });
+        const slider = document.getElementById(sliderId) as HTMLInputElement;
+        const label = document.getElementById(labelId);
+        if (slider && label) {
+            slider.addEventListener("input", () => {
+                label.textContent = `${slider.value}${suffix}`;
+            });
+        }
     }
 
     // Listen for results from sandbox
@@ -326,7 +336,7 @@ function updateDeleteBtn() {
 function renderPalettePreview() {
     const preview = $("palette-preview");
     preview.innerHTML = "";
-    currentColors.slice(0, 8).forEach((color, i) => {
+    currentColors.slice(0, 10).forEach((color, i) => {
         const wrap = document.createElement("div");
         wrap.className = "swatch-wrap";
         const dot = document.createElement("span");
@@ -469,37 +479,70 @@ function populateUIFromSpec(spec: ChartSpec) {
     gapSlider.value = String(spec.segmentGap ?? 2);
     $("val-gap").textContent = `${gapSlider.value}°`;
 
+    const segCornerSlider = $("opt-segcorner") as HTMLInputElement;
+    segCornerSlider.value = String(spec.segmentCornerRadius ?? 0);
+    $("val-segcorner").textContent = segCornerSlider.value + "%";
+
     const angleSlider = $("opt-angle") as HTMLInputElement;
     angleSlider.value = String(spec.startAngle ?? 0);
     $("val-angle").textContent = `${angleSlider.value}°`;
 
     // Design sliders — bar
     const barGapSlider = $("opt-bargap") as HTMLInputElement;
-    barGapSlider.value = String(spec.barGap ?? 8);
-    $("val-bargap").textContent = `${barGapSlider.value}px`;
+    barGapSlider.value = String(spec.barGap ?? 20);
+    $("val-bargap").textContent = `${barGapSlider.value}%`;
+
+    const barWidthSlider = $("opt-barwidth") as HTMLInputElement;
+    barWidthSlider.value = String(spec.barWidthPercent ?? 80);
+    $("val-barwidth").textContent = `${barWidthSlider.value}%`;
 
     const barCornerSlider = $("opt-barcorner") as HTMLInputElement;
-    barCornerSlider.value = String(spec.barCornerRadius ?? 3);
-    $("val-barcorner").textContent = `${barCornerSlider.value}px`;
+    barCornerSlider.value = String(spec.barCornerRadius ?? 5);
+    $("val-barcorner").textContent = barCornerSlider.value + "%";
 
-    // Design sliders — line/area/radar
-    const lineWidthSlider = $("opt-linewidth") as HTMLInputElement;
-    lineWidthSlider.value = String(spec.lineWidth ?? 2.5);
-    $("val-linewidth").textContent = lineWidthSlider.value;
-
-    const pointSizeSlider = $("opt-pointsize") as HTMLInputElement;
-    pointSizeSlider.value = String(spec.pointSize ?? 4);
-    $("val-pointsize").textContent = pointSizeSlider.value;
-
-    const fillOpacitySlider = $("opt-fillopacity") as HTMLInputElement;
-    fillOpacitySlider.value = String(spec.fillOpacity ?? 25);
-    $("val-fillopacity").textContent = `${fillOpacitySlider.value}%`;
+    // Design sliders — per-chart-type controls
+    for (const suffix of ["line", "area", "radar"]) {
+        const lw = document.getElementById(`opt-linewidth-${suffix}`) as HTMLInputElement;
+        if (lw) { lw.value = String(spec.lineWidth ?? 2.5); }
+        const lwVal = document.getElementById(`val-linewidth-${suffix}`);
+        if (lwVal) lwVal.textContent = String(spec.lineWidth ?? 2.5);
+    }
+    for (const suffix of ["line", "radar"]) {
+        const ps = document.getElementById(`opt-pointsize-${suffix}`) as HTMLInputElement;
+        if (ps) { ps.value = String(spec.pointSize ?? 4); }
+        const psVal = document.getElementById(`val-pointsize-${suffix}`);
+        if (psVal) psVal.textContent = String(spec.pointSize ?? 4);
+    }
+    for (const suffix of ["area", "radar"]) {
+        const fo = document.getElementById(`opt-fillopacity-${suffix}`) as HTMLInputElement;
+        if (fo) { fo.value = String(spec.fillOpacity ?? 25); }
+        const foVal = document.getElementById(`val-fillopacity-${suffix}`);
+        if (foVal) foVal.textContent = `${spec.fillOpacity ?? 25}%`;
+    }
 
     const gridLevelsSlider = $("opt-gridlevels") as HTMLInputElement;
     gridLevelsSlider.value = String(spec.gridLevels ?? 3);
     $("val-gridlevels").textContent = gridLevelsSlider.value;
 
-    ($("opt-smooth") as HTMLInputElement).checked = spec.curveSmooth ?? false;
+    // Smooth curve — per chart type
+    const smoothLine = document.getElementById("opt-smooth-line") as HTMLInputElement;
+    const smoothArea = document.getElementById("opt-smooth-area") as HTMLInputElement;
+    if (smoothLine) smoothLine.checked = spec.curveSmooth ?? false;
+    if (smoothArea) smoothArea.checked = spec.curveSmooth ?? false;
+
+    // Grid settings
+    const gridLinesSlider = $("opt-gridlines") as HTMLInputElement;
+    gridLinesSlider.value = String(spec.gridLines ?? 10);
+    $("val-gridlines").textContent = gridLinesSlider.value;
+
+    ($("opt-gridcolor") as HTMLInputElement).value = spec.gridColor || "#EEEEEE";
+
+    // Stroke
+    const strokeWidthSlider = $("opt-strokewidth") as HTMLInputElement;
+    strokeWidthSlider.value = String(spec.strokeWidth ?? 0);
+    $("val-strokewidth").textContent = strokeWidthSlider.value;
+
+    ($("opt-strokecolor") as HTMLInputElement).value = spec.strokeColor || "#000000";
 
     const fontSizeSlider = $("opt-fontsize") as HTMLInputElement;
     fontSizeSlider.value = String(spec.fontSize ?? 12);
@@ -526,11 +569,15 @@ function populateUIFromSpec(spec: ChartSpec) {
     ($("chart-width") as HTMLInputElement).value = String(spec.width || 600);
     ($("chart-height") as HTMLInputElement).value = String(spec.height || 400);
 
-    // Open the Style and Design accordions so user sees all values
-    const styleAccordion = document.querySelector('details.accordion:nth-of-type(1)') as HTMLDetailsElement;
-    const designAccordion = document.querySelector('details.accordion:nth-of-type(2)') as HTMLDetailsElement;
-    if (styleAccordion) styleAccordion.open = true;
-    if (designAccordion) designAccordion.open = true;
+    // Open relevant accordions so user sees values
+    document.querySelectorAll('details.accordion').forEach((d) => {
+        const detail = d as HTMLDetailsElement;
+        // Open chart-type-specific accordion and Color
+        if (detail.classList.contains('design-ctrl')) {
+            const charts = detail.getAttribute('data-charts')?.split(',') || [];
+            if (charts.includes(spec.type)) detail.open = true;
+        }
+    });
 }
 
 function generate() {
@@ -552,16 +599,22 @@ function generate() {
         showValues: ($("opt-values") as HTMLInputElement).checked,
         showLegend: ($("opt-legend") as HTMLInputElement).checked,
         showGrid: ($("opt-grid") as HTMLInputElement).checked,
+        gridColor: ($("opt-gridcolor") as HTMLInputElement).value || "#EEEEEE",
+        gridLines: Number(($("opt-gridlines") as HTMLInputElement).value) || 10,
         donutThickness: Number(($("opt-thickness") as HTMLInputElement).value) || 45,
         segmentGap: Number(($("opt-gap") as HTMLInputElement).value),
+        segmentCornerRadius: Number(($("opt-segcorner") as HTMLInputElement).value) || 0,
         startAngle: Number(($("opt-angle") as HTMLInputElement).value) || 0,
-        barGap: Number(($("opt-bargap") as HTMLInputElement).value) || 8,
-        barCornerRadius: Number(($("opt-barcorner") as HTMLInputElement).value) || 3,
-        lineWidth: Number(($("opt-linewidth") as HTMLInputElement).value) || 2.5,
-        pointSize: Number(($("opt-pointsize") as HTMLInputElement).value) || 4,
-        fillOpacity: Number(($("opt-fillopacity") as HTMLInputElement).value) || 25,
-        curveSmooth: ($("opt-smooth") as HTMLInputElement).checked,
+        barGap: Number(($("opt-bargap") as HTMLInputElement).value) ?? 20,
+        barCornerRadius: Number(($("opt-barcorner") as HTMLInputElement).value) || 5,
+        barWidthPercent: Number(($("opt-barwidth") as HTMLInputElement).value) || 80,
+        lineWidth: Number((document.getElementById(`opt-linewidth-${currentType}`) as HTMLInputElement)?.value ?? 2.5),
+        pointSize: Number((document.getElementById(`opt-pointsize-${currentType}`) as HTMLInputElement)?.value ?? 4),
+        fillOpacity: Number((document.getElementById(`opt-fillopacity-${currentType}`) as HTMLInputElement)?.value ?? 25),
+        curveSmooth: (document.getElementById(`opt-smooth-${currentType}`) as HTMLInputElement)?.checked ?? false,
         gridLevels: Number(($("opt-gridlevels") as HTMLInputElement).value) || 3,
+        strokeColor: ($("opt-strokecolor") as HTMLInputElement).value || "#000000",
+        strokeWidth: Number(($("opt-strokewidth") as HTMLInputElement).value) || 0,
         fontSize: Number(($("opt-fontsize") as HTMLInputElement).value) || 12,
         fontFamily: ($("opt-fontfamily") as HTMLSelectElement).value || "sourcesanspro",
         fontWeight: ($("opt-fontweight") as HTMLSelectElement).value || "600",

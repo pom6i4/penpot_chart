@@ -1,5 +1,5 @@
 import type { ChartSpec } from "../types";
-import { arcPath, wrapSVG, polarToCartesian } from "./utils";
+import { arcPath, arcPathRounded, wrapSVG, polarToCartesian } from "./utils";
 import { getColor } from "../data/palettes";
 
 /**
@@ -41,6 +41,8 @@ export interface RectOp {
     fill: string;
     name: string;
     cornerRadius?: number;
+    strokeColor?: string;
+    strokeWidth?: number;
     group?: string;
 }
 
@@ -68,6 +70,10 @@ export function buildDonutChart(spec: ChartSpec): ChartOp[] {
     const innerR = spec.type === "donut" ? outerR * (1 - thickness / 100) : 0;
     const gapAngle = spec.segmentGap ?? (data.length > 1 ? 2 : 0);
     const baseFontSize = spec.fontSize ?? 12;
+    const userFontWeight = spec.fontWeight ?? "600";
+    const segCornerPct = spec.segmentCornerRadius ?? 0;  // 0-100% of max possible
+    const strokeCol = spec.strokeColor || "";
+    const strokeW = spec.strokeWidth ?? 0;
 
     // Title
     if (title) {
@@ -79,7 +85,7 @@ export function buildDonutChart(spec: ChartSpec): ChartOp[] {
             width: width - padding * 2,
             height: 32,
             fontSize: baseFontSize + 6,
-            fontWeight: "600",
+            fontWeight: userFontWeight,
             color: "#333333",
             name: "Title",
             group: "Title",
@@ -94,12 +100,33 @@ export function buildDonutChart(spec: ChartSpec): ChartOp[] {
         const endAngle = startAngle + sweepAngle;
         const color = dp.color || getColor(palette, i);
 
-        // Create SVG segment
+        // Create SVG segment — use rounded path if corner radius is set
         const svgSize = chartSize;
         const svgCx = svgSize / 2;
         const svgCy = svgSize / 2;
-        const d = arcPath(svgCx, svgCy, outerR, innerR, startAngle, endAngle);
-        const svg = wrapSVG(svgSize, svgSize, `<path d="${d}" fill="${color}" />`);
+
+        // Compute actual corner radius from percentage
+        let segActualR = 0;
+        if (segCornerPct > 0 && innerR > 0) {
+            const segSweepRad = (sweepAngle * Math.PI) / 180;
+            const radialThickness = outerR - innerR;
+            const innerArcLen = innerR * segSweepRad;
+            const outerArcLen = outerR * segSweepRad;
+            const maxR = Math.min(radialThickness / 2, outerArcLen / 2, innerArcLen / 2);
+            segActualR = maxR * (segCornerPct / 100);
+        }
+
+        const d = segActualR > 0.5
+            ? arcPathRounded(svgCx, svgCy, outerR, innerR, startAngle, endAngle, segActualR)
+            : arcPath(svgCx, svgCy, outerR, innerR, startAngle, endAngle);
+
+        // Build stroke attribute (independent of corner radius)
+        let strokeAttr = "";
+        if (strokeW > 0 && strokeCol) {
+            strokeAttr = ` stroke="${strokeCol}" stroke-width="${strokeW}"`;
+        }
+
+        const svg = wrapSVG(svgSize, svgSize, `<path d="${d}" fill="${color}"${strokeAttr} />`);
 
         ops.push({
             kind: "create_shape_svg",
@@ -126,7 +153,7 @@ export function buildDonutChart(spec: ChartSpec): ChartOp[] {
                 width: 40,
                 height: 16,
                 fontSize: Math.max(9, baseFontSize - 1),
-                fontWeight: "600",
+                fontWeight: userFontWeight,
                 color: "#FFFFFF",
                 align: "center",
                 name: `Value: ${dp.label}`,
@@ -202,6 +229,7 @@ export function buildDonutChart(spec: ChartSpec): ChartOp[] {
                 width: legendWidth - 20,
                 height: 16,
                 fontSize: baseFontSize,
+                fontWeight: userFontWeight,
                 color: "#555555",
                 name: `Legend: ${dp.label}`,
                 group: "Legend",

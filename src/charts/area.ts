@@ -1,7 +1,7 @@
 import type { ChartSpec } from "../types";
 import type { ChartOp } from "./donut";
 import { getColor } from "../data/palettes";
-import { scale, wrapSVG } from "./utils";
+import { scale, polylinePath, smoothPath, wrapSVG } from "./utils";
 
 /**
  * Build an area chart (filled line).
@@ -24,6 +24,11 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
     const maxVal = Math.max(...data.map((d) => d.value));
     const minVal = Math.min(0, ...data.map((d) => d.value));
     const color = getColor(palette, 0);
+    const baseFontSize = spec.fontSize ?? 12;
+    const userFontWeight = spec.fontWeight ?? "600";
+    const lineW = spec.lineWidth ?? 2.5;
+    const strokeCol = spec.strokeColor || "";
+    const strokeW = spec.strokeWidth ?? 0;
 
     // Title
     if (title) {
@@ -34,8 +39,8 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
             y: 8,
             width: width - padding * 2,
             height: 32,
-            fontSize: 18,
-            fontWeight: "600",
+            fontSize: baseFontSize + 6,
+            fontWeight: userFontWeight,
             color: "#333333",
             name: "Title",
         });
@@ -43,7 +48,8 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
 
     // Grid
     if (showGrid) {
-        const gridLines = 5;
+        const gridLines = spec.gridLines ?? 5;
+        const gridColor = spec.gridColor || "#EEEEEE";
         for (let i = 0; i <= gridLines; i++) {
             const y = chartY + chartH - (i / gridLines) * chartH;
             const val = Math.round(minVal + ((maxVal - minVal) * i) / gridLines);
@@ -66,7 +72,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
                     y: y,
                     width: chartW,
                     height: 1,
-                    fill: "#EEEEEE",
+                    fill: gridColor,
                     name: `Grid ${i}`,
                 });
             }
@@ -79,21 +85,40 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
         y: chartY + chartH - scale(dp.value, minVal, maxVal, 0, chartH),
     }));
 
-    // Area fill (polygon from baseline to line back to baseline)
+    // Build line path — smooth or linear
+    const linePath = spec.curveSmooth ? smoothPath(points) : polylinePath(points);
+
+    // Area fill — need to close the path from baseline
     const baseline = chartY + chartH;
-    const areaPath = [
-        `M ${points[0].x} ${baseline}`,
-        ...points.map((p) => `L ${p.x} ${p.y}`),
-        `L ${points[points.length - 1].x} ${baseline}`,
-        "Z",
-    ].join(" ");
+    let areaPath: string;
+    if (spec.curveSmooth) {
+        // For smooth: use smooth path + close to baseline
+        areaPath = linePath +
+            ` L ${points[points.length - 1].x} ${baseline}` +
+            ` L ${points[0].x} ${baseline} Z`;
+    } else {
+        areaPath = [
+            `M ${points[0].x} ${baseline}`,
+            ...points.map((p) => `L ${p.x} ${p.y}`),
+            `L ${points[points.length - 1].x} ${baseline}`,
+            "Z",
+        ].join(" ");
+    }
 
     const opacity = (spec.fillOpacity ?? 20) / 100;
+
+    // Build optional outline stroke
+    let outlineEl = "";
+    if (strokeW > 0 && strokeCol) {
+        outlineEl = `<path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="${lineW + strokeW * 2}" stroke-linecap="round" stroke-linejoin="round" />`;
+    }
+
     const areaSvg = wrapSVG(
         width,
         height,
         `<path d="${areaPath}" fill="${color}" fill-opacity="${opacity}" />` +
-        `<path d="${points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.x} ${p.y}`).join(" ")}" fill="none" stroke="${color}" stroke-width="${spec.lineWidth ?? 2.5}" stroke-linecap="round" stroke-linejoin="round" />`
+        outlineEl +
+        `<path d="${linePath}" fill="none" stroke="${color}" stroke-width="${lineW}" stroke-linecap="round" stroke-linejoin="round" />`
     );
     ops.push({
         kind: "create_shape_svg",
@@ -116,7 +141,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
                 width: 36,
                 height: 14,
                 fontSize: 10,
-                fontWeight: "600",
+                fontWeight: userFontWeight,
                 color: "#555555",
                 align: "center",
                 name: `Value: ${data[i].label}`,

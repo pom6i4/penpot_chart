@@ -2,6 +2,63 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.7.0] — 2026-03-12
+
+### Added
+- **Collapsible accordion groups**: replaced STYLE + DESIGN sections with 9 functional groups — Color, Display, Donut, Bar, Line, Area, Radar, Grid, Stroke, Font
+- **Per-chart-type shape controls**: Line, Area, and Radar each have their own independent controls (Line Width, Point Size, Fill Opacity, Smooth Curve)
+- **Chart-type-specific accordions**: Donut/Bar/Line/Area/Radar groups auto-show/hide when switching chart type
+
+### Changed
+- All accordion groups collapsed by default for cleaner UI
+- Grid Lines default changed from **5 → 10**
+- Shape controls moved from shared DESIGN section to individual chart type accordions
+- Font labels simplified: "Font Size" → "Size", "Font Family" → "Family"
+- "Stroke Width" → "Width" (inside Stroke accordion)
+
+## [1.6.0] — 2026-03-12
+
+### Added
+- **10 data segments** (all chart types): expanded from 8 to 10 segments — palettes extended to 10 colors, labels and random data generators updated
+- **Grid Color** (Radar): grid rings and axis lines now use configurable `gridColor` (was hardcoded `#E0E0E0`)
+- **Grid settings visible for Radar**: Grid Lines + Grid Color controls now shown for Bar, Line, Area, and Radar
+
+### Fixed
+- **Value label alignment** (all chart types): text elements with `align: center` now use `growType: "fixed"` with explicit width, ensuring proper centering of values in donut segments, bar labels, line/area point values, and radar axis labels
+- **Data table overflow**: removed `max-height: 220px` constraint — table now expands naturally with added rows, global page scroll handles overflow
+- **Plugin icon not loading**: reverted to root-relative path `/plugins/chart/icon.svg` (absolute URLs broke Penpot's icon resolution)
+
+### Changed
+- Grid Lines Count range extended from 2–10 to **2–20**
+- Palette preview displays **10** swatches (was 8)
+- Plugin icon redesigned: rotated 135° to form letter **"C"** (Chart) from three colored arcs (blue, orange, red) with gap
+- Icon SVG uses explicit hex colors instead of `currentColor` for reliable rendering
+
+## [1.5.0] — 2026-03-12
+
+### Added
+- **Stroke settings** (all chart types): configurable stroke color and width (0–10) for all chart elements — donut segments, bars, lines, radar polygons
+- **Corner Radius as percentage** (Donut, Bar): slider 0–100% of maximum geometrically possible rounding, ensures full slider range is effective
+- **Smooth Curve** (Line, Area): monotone cubic interpolation (Fritsch–Carlson method) — no overshooting humps, curve stays within Y-range of adjacent data points
+- **Grid Color** (Bar, Line, Area): color picker for grid line color (default `#EEEEEE`)
+- **Grid Lines count** (Bar, Line, Area): configurable number of horizontal grid lines (2–10, default 5)
+- **Bar Gap as %**: gap between bars as percentage of chart width (0–80%)
+- **Bar Width as %**: bar width as percentage of slot width (10–100%)
+- **Geometric donut corner rounding**: `arcPathRounded()` uses correct polar geometry (`arcsin` + `sqrt`) for inscribed rounding circles tangent to arcs and radial lines — no volume change
+- **manifest.json `host` property**: explicitly declares plugin UI URL for Penpot plugin security model
+
+### Fixed
+- **Corner Radius volume bug** (Donut): rounding no longer adds volume or conflicts with stroke settings
+- **Smooth Curve humps** (Line, Area): replaced Catmull-Rom splines with Fritsch–Carlson monotone cubic, eliminating overshooting between data points
+- **Font weight not applied**: `spec.fontWeight` now correctly passed to all text elements (was hardcoded to `600`)
+- **Plugin icon not showing**: icon path changed to absolute `/plugins/chart/icon.svg`
+
+### Changed
+- Corner Radius sliders changed from px (0–999) to % (0–100) for both Donut and Bar
+- Line Width range extended from 1–6 to 1–128
+- Point Size range extended from 0–10 to 0–128
+- Default Bar Corner Radius changed from 3px to 5%
+
 ## [1.4.1] — 2026-03-10
 
 ### Added

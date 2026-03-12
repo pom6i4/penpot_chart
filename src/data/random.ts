@@ -1,6 +1,6 @@
 import type { DataPoint, ChartType } from "../types";
 
-const LABELS_GENERAL = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta"];
+const LABELS_GENERAL = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota", "Kappa"];
 const LABELS_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 export function generateRandomData(type: ChartType, count?: number): DataPoint[] {
@@ -26,7 +26,7 @@ export function generateRandomData(type: ChartType, count?: number): DataPoint[]
     }
 
     if (type === "radar") {
-        const axes = ["Speed", "Power", "Range", "Defense", "Health", "Luck"];
+        const axes = ["Speed", "Power", "Range", "Defense", "Health", "Luck", "Agility", "Magic"];
         return axes.slice(0, n).map((label) => ({
             label,
             value: Math.round(20 + Math.random() * 80),

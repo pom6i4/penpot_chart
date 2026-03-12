@@ -107,12 +107,12 @@ penpot.ui.onMessage<PluginMessage>((message) => {
             }
 
             const ops = buildFromSpec(spec);
-            const result = executeOps(ops, spec.width, spec.height, spec.title || spec.type, spec.fontFamily, overrideX);
+            const result = executeOps(ops, spec.width, spec.height, spec.title || spec.type, spec.fontFamily, spec.fontWeight, overrideX);
 
             // Store spec on the created group for future editing
             if (result.group) {
                 result.group.setPluginData("chart-spec", JSON.stringify(spec));
-                result.group.setPluginData("chart-version", "1.3.0");
+                result.group.setPluginData("chart-version", "1.5.0");
                 // If updating, move group to exact old position
                 if (overrideY !== undefined) {
                     result.group.y = overrideY;
@@ -141,7 +141,7 @@ penpot.ui.onMessage<PluginMessage>((message) => {
  * Execute chart operations against the Penpot API.
  * Creates a board (frame) containing all chart elements.
  */
-function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: string, fontId?: string, overrideX?: number): { count: number; group: any } {
+function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: string, fontId?: string, specFontWeight?: string, overrideX?: number): { count: number; group: any } {
     const page = penpot.currentPage;
     if (!page) return { count: 0, group: null };
 
@@ -189,17 +189,36 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
                         shape.name = op.name;
                         shape.x = offsetX + op.x;
                         shape.y = op.y;
-                        shape.growType = "auto-width";
+                        // Use fixed width for center/right aligned text so alignment works
+                        if (op.align && op.align !== "left") {
+                            shape.growType = "fixed";
+                            shape.resize(op.width, op.height);
+                        } else {
+                            shape.growType = "auto-width";
+                        }
                         try {
                             const range = shape.getRange(0, op.text.length);
                             if (range) {
                                 if (op.fontSize) (range as any).fontSize = op.fontSize;
-                                if (op.fontWeight) (range as any).fontWeight = op.fontWeight;
+                                // Use per-element fontWeight, fallback to spec-level fontWeight
+                                const weight = op.fontWeight || specFontWeight || "400";
+                                (range as any).fontWeight = weight;
+                                // Apply text alignment
+                                if (op.align) {
+                                    try { (range as any).textAlign = op.align; } catch (_) {}
+                                }
                                 // Apply font family from spec
                                 if (fontId) {
                                     (range as any).fontId = fontId;
                                     const font = penpot.fonts.all.find((f: any) => f.fontId === fontId);
                                     if (font) (range as any).fontFamily = font.fontFamily;
+                                    // Find matching variant for this weight
+                                    if (font && font.variants) {
+                                        const variant = font.variants.find((v: any) => String(v.fontWeight) === weight);
+                                        if (variant) {
+                                            (range as any).fontVariantId = variant.fontVariantId || variant.id;
+                                        }
+                                    }
                                 }
                                 if (op.color) {
                                     range.fills = [{ fillColor: op.color, fillOpacity: 1 }];
@@ -223,6 +242,19 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
                         shape.resize(op.width, op.height);
                         shape.fills = [{ fillColor: op.fill, fillOpacity: 1 }];
                         if (op.cornerRadius) shape.borderRadius = op.cornerRadius;
+                        // Apply stroke if specified
+                        if (op.strokeColor && op.strokeWidth && op.strokeWidth > 0) {
+                            try {
+                                shape.strokes = [{
+                                    strokeColor: op.strokeColor,
+                                    strokeOpacity: 1,
+                                    strokeWidth: op.strokeWidth,
+                                    strokeAlignment: "center" as any,
+                                }];
+                            } catch (strokeErr) {
+                                console.warn("[penpot-chart] Stroke failed:", strokeErr);
+                            }
+                        }
                     }
                     break;
                 }

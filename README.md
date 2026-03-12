@@ -3,7 +3,7 @@
 > Create beautiful, fully editable charts directly on your Penpot canvas.
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-1.4.1-green)
+![Version](https://img.shields.io/badge/version-1.7.0-green)
 ![Penpot](https://img.shields.io/badge/Penpot-plugin-teal)
 
 ## Features
@@ -11,7 +11,13 @@
 - **5 chart types** — Donut/Pie, Bar, Line, Area, Radar
 - **Native Penpot elements** — charts are real shapes (rectangles, texts, SVG paths), not images
 - **Update in place** — select an existing chart, tweak settings, click Update
-- **Per-type design controls** — each chart shows only its relevant sliders
+- **Collapsible settings panels** — 9 functional groups (Color, Display, Donut, Bar, Line, Area, Radar, Grid, Stroke, Font), all collapsed by default
+- **Per-type design controls** — each chart type has its own accordion with relevant sliders
+- **Up to 10 data segments** — palettes, labels, and random generators all support 10 segments
+- **Stroke settings** — configurable stroke color and width for all chart elements
+- **Corner radius as %** — percentage-based rounding (0–100% of max possible)
+- **Smooth curves** — monotone cubic interpolation (Fritsch–Carlson), no overshooting
+- **Grid customization** — configurable grid line count (2–20) and color for Bar/Line/Area/Radar
 - **Flexible data input** — manual editing, random data, CSV / JSON paste
 - **Custom palettes** — pick any color with a color picker, save presets
 - **8 built-in palettes** — Default, Pastel, Vivid, Ocean, Sunset, Monochrome, Corporate, Neon
@@ -46,6 +52,8 @@ If you run your own Penpot instance, you can host the plugin on the same server:
 3. Make sure `manifest.json` is accessible at a public URL
 4. In Penpot → **Plugin Manager** (🧩) → paste your manifest URL (e.g. `https://your-penpot-server.com/plugins/chart/manifest.json`)
 5. Click **Install** → **Allow** → **Open**
+
+> **Updating:** After deploying a new version, users must uninstall the plugin (🗑️) in Plugin Manager and reinstall it. The manifest and sandbox code are cached at install time.
 
 > **Note:** Penpot's internal nginx may redirect `.json` files with a 301. If `manifest.json` returns a redirect, add a dedicated nginx location block for it. See [deployment notes](doc/DEPLOYMENT.md) for details.
 
@@ -85,6 +93,7 @@ Ring chart with customizable thickness (100% = solid pie), segment gap, and star
 |---------|-------|-------------|
 | Ring Thickness | 10–100% | Ring width. 100% = solid pie |
 | Segment Gap | 0–10° | Space between segments |
+| Corner Radius | 0–100% | Segment corner rounding (% of max possible) |
 | Start Angle | 0–360° | Rotation offset (15° steps) |
 
 ### Bar
@@ -93,8 +102,11 @@ Vertical bar chart with labels, values, and optional grid.
 
 | Control | Range | Description |
 |---------|-------|-------------|
-| Bar Gap | 0–24px | Space between bars |
-| Corner Radius | 0–12px | Bar corner rounding |
+| Bar Gap | 0–80% | Space between bars (% of chart width) |
+| Bar Width | 10–100% | Bar width (% of slot width) |
+| Corner Radius | 0–100% | Bar corner rounding. 100% = pill shape |
+| Grid Lines | 2–10 | Number of horizontal grid lines |
+| Grid Color | picker | Grid line color (default `#EEEEEE`) |
 
 ### Line
 
@@ -102,9 +114,11 @@ Line chart with data points and optional curve smoothing.
 
 | Control | Range | Description |
 |---------|-------|-------------|
-| Line Width | 1–6 | Stroke thickness |
-| Point Size | 0–10 | Data point radius (0 = hidden) |
-| Smooth Curve | on/off | Bézier curve smoothing |
+| Line Width | 1–128 | Stroke thickness |
+| Point Size | 0–128 | Data point radius (0 = hidden) |
+| Smooth Curve | on/off | Monotone cubic interpolation (no overshooting) |
+| Grid Lines | 2–10 | Number of horizontal grid lines |
+| Grid Color | picker | Grid line color |
 
 ### Area
 
@@ -112,9 +126,11 @@ Filled area chart — like Line, but with a colored fill under the curve.
 
 | Control | Range | Description |
 |---------|-------|-------------|
-| Line Width | 1–6 | Stroke thickness |
+| Line Width | 1–128 | Stroke thickness |
 | Fill Opacity | 0–100% | Fill transparency |
-| Smooth Curve | on/off | Bézier curve smoothing |
+| Smooth Curve | on/off | Monotone cubic interpolation |
+| Grid Lines | 2–10 | Number of horizontal grid lines |
+| Grid Color | picker | Grid line color |
 
 ### Radar
 
@@ -122,8 +138,8 @@ Spider/radar chart for multi-axis data comparison.
 
 | Control | Range | Description |
 |---------|-------|-------------|
-| Line Width | 1–6 | Stroke thickness |
-| Point Size | 0–10 | Data point radius |
+| Line Width | 1–128 | Stroke thickness |
+| Point Size | 0–128 | Data point radius |
 | Fill Opacity | 0–100% | Fill transparency |
 | Grid Levels | 2–8 | Number of concentric rings |
 
@@ -131,6 +147,8 @@ Spider/radar chart for multi-axis data comparison.
 
 | Control | Description |
 |---------|-------------|
+| Stroke Width | Outline width (0–10, 0 = no stroke) |
+| Stroke Color | Outline color |
 | Font Size | Base font size (8–24px) |
 | Weight | Regular, Semi-Bold, Bold |
 | Font Family | Any Penpot font, including uploaded |
