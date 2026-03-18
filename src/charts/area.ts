@@ -36,9 +36,15 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
     const chartW = width - padding * 2 - axisWidth;
     const chartH = height - titleHeight - padding * 2 - labelHeight - legendHeight;
 
-    // Min/max across all series
+    // Min/max across all series (or stacked sums)
+    const stacked = spec.stackedArea ?? false;
     let maxVal: number, minVal: number;
-    if (isMulti) {
+    if (isMulti && stacked) {
+        // For stacked: max is the cumulative sum per data point
+        const stackedSums = data.map(dp => (dp.values ?? [dp.value]).reduce((s, v) => s + v, 0));
+        maxVal = Math.max(...stackedSums);
+        minVal = 0;
+    } else if (isMulti) {
         const allVals = data.flatMap(dp => dp.values ?? [dp.value]);
         maxVal = Math.max(...allVals);
         minVal = Math.min(0, ...allVals);
@@ -109,26 +115,59 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
         }
     }
 
+    // ─── Pre-compute cumulative stacks if stacked ────
+    // cumulativeAtIndex[i] = array of cumulative Y values per data point at each series level
+    const cumYs: number[][] = data.map(() => [0]); // baseline starts at 0
+    if (isMulti && stacked) {
+        for (let s = 0; s < seriesCount; s++) {
+            data.forEach((dp, i) => {
+                const prev = cumYs[i][s];
+                cumYs[i].push(prev + (dp.values?.[s] ?? 0));
+            });
+        }
+    }
+
     // ─── Render series (back to front for proper layering) ────
     for (let s = seriesCount - 1; s >= 0; s--) {
         const color = getColor(palette, s);
         const sName = seriesNames[s] || (seriesCount > 1 ? `Series ${s + 1}` : "");
 
-        // Points for this series
-        const points = data.map((dp, i) => ({
-            x: chartX + (i / (data.length - 1)) * chartW,
-            y: chartY + chartH - scale(
-                isMulti ? (dp.values?.[s] ?? 0) : dp.value,
-                minVal, maxVal, 0, chartH
-            ),
-        }));
+        let points: Array<{x: number; y: number}>;
+        let bottomPoints: Array<{x: number; y: number}> | null = null;
+
+        if (isMulti && stacked) {
+            // Stacked: top = cumulative sum up to series s+1
+            points = data.map((dp, i) => ({
+                x: chartX + (i / (data.length - 1)) * chartW,
+                y: chartY + chartH - scale(cumYs[i][s + 1], minVal, maxVal, 0, chartH),
+            }));
+            // Bottom = cumulative sum up to series s (previous series' top)
+            bottomPoints = data.map((dp, i) => ({
+                x: chartX + (i / (data.length - 1)) * chartW,
+                y: chartY + chartH - scale(cumYs[i][s], minVal, maxVal, 0, chartH),
+            }));
+        } else {
+            points = data.map((dp, i) => ({
+                x: chartX + (i / (data.length - 1)) * chartW,
+                y: chartY + chartH - scale(
+                    isMulti ? (dp.values?.[s] ?? 0) : dp.value,
+                    minVal, maxVal, 0, chartH
+                ),
+            }));
+        }
 
         // Line path — smooth or linear
         const linePath = spec.curveSmooth ? smoothPath(points) : polylinePath(points);
 
-        // Area fill path — close to baseline
+        // Area fill path
         let areaPath: string;
-        if (spec.curveSmooth) {
+        if (isMulti && stacked && bottomPoints) {
+            // Stacked: fill between top line and bottom line (reversed)
+            const topPart = points.map((p, i) => (i === 0 ? `M ${p.x} ${p.y}` : `L ${p.x} ${p.y}`)).join(" ");
+            const bottomReversed = [...bottomPoints].reverse();
+            const bottomPart = bottomReversed.map(p => `L ${p.x} ${p.y}`).join(" ");
+            areaPath = `${topPart} ${bottomPart} Z`;
+        } else if (spec.curveSmooth) {
             areaPath = linePath +
                 ` L ${points[points.length - 1].x} ${baseline}` +
                 ` L ${points[0].x} ${baseline} Z`;
@@ -147,9 +186,26 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
             outlineEl = `<path d="${linePath}" fill="none" stroke="${strokeCol}" stroke-width="${lineW + strokeW * 2}" stroke-linecap="round" stroke-linejoin="round" />`;
         }
 
+        // Gradient fill (#45)
+        const useGradient = spec.areaGradient ?? false;
+        const gradId = `grad-${s}`;
+        let defsEl = "";
+        let fillRef = `${color}`;
+        let fillOpacityAttr = ` fill-opacity="${opacity}"`;
+
+        if (useGradient) {
+            defsEl = `<defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">` +
+                `<stop offset="0%" stop-color="${color}" stop-opacity="${opacity}" />` +
+                `<stop offset="100%" stop-color="${color}" stop-opacity="0" />` +
+                `</linearGradient></defs>`;
+            fillRef = `url(#${gradId})`;
+            fillOpacityAttr = "";
+        }
+
         const areaSvg = wrapSVG(
             width, height,
-            `<path d="${areaPath}" fill="${color}" fill-opacity="${opacity}" />` +
+            defsEl +
+            `<path d="${areaPath}" fill="${fillRef}"${fillOpacityAttr} />` +
             outlineEl +
             `<path d="${linePath}" fill="none" stroke="${color}" stroke-width="${lineW}" stroke-linecap="round" stroke-linejoin="round"${dashAttr} />`
         );

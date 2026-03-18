@@ -114,7 +114,7 @@ function init() {
         const isBarMulti = currentType === "bar" && barMode !== "single";
         const sc = Number((document.getElementById("opt-seriescount") as HTMLSelectElement)?.value) || 3;
         // line/area + radar can use multi-series when series count is available
-        const isLineAreaMulti = (currentType === "line" || currentType === "area") && sc > 1
+        const isLineAreaMulti = (currentType === "line" || currentType === "area" || currentType === "radar") && sc > 1
             && document.getElementById("btn-add-series")?.style.display !== "none";
         const result = generateRandomData(currentType, undefined, isBarMulti || isLineAreaMulti, sc);
         currentData = result.data;
@@ -317,7 +317,7 @@ function updateDesignControls(type: ChartType) {
     // Show + Series and Series Count for line/area (always), bar (stacked/grouped only)
     const addSeriesBtn = document.getElementById("btn-add-series");
     const scEl = document.getElementById("opt-seriescount");
-    if (type === "line" || type === "area") {
+    if (type === "line" || type === "area" || type === "radar") {
         if (addSeriesBtn) addSeriesBtn.style.display = "";
         if (scEl) scEl.style.display = "";
     } else if (type === "bar") {
@@ -686,6 +686,14 @@ function populateUIFromSpec(spec: ChartSpec) {
     if (dashLine) dashLine.value = spec.lineDash ?? "solid";
     if (dashArea) dashArea.value = spec.lineDash ?? "solid";
 
+    // Stacked area (#38)
+    const stackedCb = document.getElementById("opt-stacked-area") as HTMLInputElement;
+    if (stackedCb) stackedCb.checked = spec.stackedArea ?? false;
+
+    // Gradient fill (#45)
+    const gradientCb = document.getElementById("opt-gradient-area") as HTMLInputElement;
+    if (gradientCb) gradientCb.checked = spec.areaGradient ?? false;
+
     // Horizontal bar
     const horizontalCb = document.getElementById("opt-horizontal") as HTMLInputElement;
     if (horizontalCb) horizontalCb.checked = spec.horizontalBar ?? false;
@@ -779,6 +787,8 @@ function generate() {
         fillOpacity: Number((document.getElementById(`opt-fillopacity-${currentType}`) as HTMLInputElement)?.value ?? 25),
         curveSmooth: (document.getElementById(`opt-smooth-${currentType}`) as HTMLInputElement)?.checked ?? false,
         lineDash: ((document.getElementById(`opt-dash-${currentType}`) as HTMLSelectElement)?.value || "solid") as "solid" | "dashed" | "dotted" | "dash-dot",
+        stackedArea: (document.getElementById("opt-stacked-area") as HTMLInputElement)?.checked ?? false,
+        areaGradient: (document.getElementById("opt-gradient-area") as HTMLInputElement)?.checked ?? false,
         steppedLine: ((document.getElementById("opt-stepped-line") as HTMLSelectElement)?.value || "off") as "off" | "before" | "after" | "middle",
         gridLevels: Number(($("opt-gridlevels") as HTMLInputElement).value) || 3,
         horizontalBar: (document.getElementById("opt-horizontal") as HTMLInputElement)?.checked ?? false,
