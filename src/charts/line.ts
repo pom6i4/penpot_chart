@@ -74,36 +74,51 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
 
     // Grid
     if (showGrid) {
-        const gridLines = spec.gridLines ?? 5;
         const gridColor = spec.gridColor || "#EEEEEE";
         const showGridValues = spec.showGridValues ?? true;
-        for (let i = 0; i <= gridLines; i++) {
-            const y = chartY + chartH - (i / gridLines) * chartH;
-            const val = Math.round(minVal + ((maxVal - minVal) * i) / gridLines);
-            if (showGridValues) {
-                ops.push({
-                    kind: "create_text",
-                    text: String(val),
-                    x: padding,
-                    y: y - 7,
-                    width: axisWidth - 6,
-                    height: 14,
-                    fontSize: 10,
-                    color: "#999999",
-                    align: "right",
-                    name: `Y-axis: ${val}`,
-                });
+        const showH = spec.showHorizontalGrid ?? true;
+        const showV = spec.showVerticalGrid ?? false;
+        const hLines = spec.gridLines ?? 5;
+        const vLines = spec.verticalGridLines ?? 5;
+
+        if (showH) {
+            for (let i = 0; i <= hLines; i++) {
+                const y = chartY + chartH - (i / hLines) * chartH;
+                const val = Math.round(minVal + ((maxVal - minVal) * i) / hLines);
+                if (showGridValues) {
+                    ops.push({
+                        kind: "create_text",
+                        text: String(val),
+                        x: padding, y: y - 7,
+                        width: axisWidth - 6, height: 14,
+                        fontSize: 10, color: "#999999",
+                        align: "right",
+                        name: `Y-axis: ${val}`,
+                    });
+                }
+                if (i > 0) {
+                    ops.push({
+                        kind: "create_rect",
+                        x: chartX, y,
+                        width: chartW, height: 1,
+                        fill: gridColor,
+                        name: `HGrid ${i}`,
+                    });
+                }
             }
-            if (i > 0) {
-                ops.push({
-                    kind: "create_rect",
-                    x: chartX,
-                    y: y,
-                    width: chartW,
-                    height: 1,
-                    fill: gridColor,
-                    name: `Grid ${i}`,
-                });
+        }
+        if (showV) {
+            for (let i = 0; i <= vLines; i++) {
+                const x = chartX + (i / vLines) * chartW;
+                if (i > 0 && i < vLines) {
+                    ops.push({
+                        kind: "create_rect",
+                        x, y: chartY,
+                        width: 1, height: chartH,
+                        fill: gridColor,
+                        name: `VGrid ${i}`,
+                    });
+                }
             }
         }
     }

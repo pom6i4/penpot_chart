@@ -209,7 +209,8 @@ function init() {
         ["opt-fillopacity-area", "val-fillopacity-area", "%"],
         ["opt-fillopacity-radar", "val-fillopacity-radar", "%"],
         ["opt-gridlevels", "val-gridlevels", ""],
-        ["opt-gridlines", "val-gridlines", ""],
+        ["opt-hgridlines", "val-hgridlines", ""],
+        ["opt-vgridlines", "val-vgridlines", ""],
         ["opt-strokewidth", "val-strokewidth", ""],
     ];
     for (const [sliderId, labelId, suffix] of sliders) {
@@ -711,9 +712,17 @@ function populateUIFromSpec(spec: ChartSpec) {
     if (floatingCb) floatingCb.checked = spec.floatingBar ?? false;
 
     // Grid settings
-    const gridLinesSlider = $("opt-gridlines") as HTMLInputElement;
-    gridLinesSlider.value = String(spec.gridLines ?? 10);
-    $("val-gridlines").textContent = gridLinesSlider.value;
+    const hGridCb = document.getElementById("opt-hgrid") as HTMLInputElement;
+    if (hGridCb) hGridCb.checked = spec.showHorizontalGrid ?? true;
+    const hGridSlider = $("opt-hgridlines") as HTMLInputElement;
+    hGridSlider.value = String(spec.gridLines ?? 5);
+    $("val-hgridlines").textContent = hGridSlider.value;
+
+    const vGridCb = document.getElementById("opt-vgrid") as HTMLInputElement;
+    if (vGridCb) vGridCb.checked = spec.showVerticalGrid ?? false;
+    const vGridSlider = $("opt-vgridlines") as HTMLInputElement;
+    vGridSlider.value = String(spec.verticalGridLines ?? 5);
+    $("val-vgridlines").textContent = vGridSlider.value;
 
     ($("opt-gridcolor") as HTMLInputElement).value = spec.gridColor || "#EEEEEE";
 
@@ -781,8 +790,11 @@ function generate() {
         showGrid: ($("opt-grid") as HTMLInputElement).checked,
         showCenterTotal: ($("opt-centertotal") as HTMLInputElement).checked,
         showGridValues: ($("opt-gridvalues") as HTMLInputElement).checked,
+        showHorizontalGrid: (document.getElementById("opt-hgrid") as HTMLInputElement)?.checked ?? true,
+        showVerticalGrid: (document.getElementById("opt-vgrid") as HTMLInputElement)?.checked ?? false,
         gridColor: ($("opt-gridcolor") as HTMLInputElement).value || "#EEEEEE",
-        gridLines: Number(($("opt-gridlines") as HTMLInputElement).value) || 10,
+        gridLines: Number(($("opt-hgridlines") as HTMLInputElement).value) || 5,
+        verticalGridLines: Number(($("opt-vgridlines") as HTMLInputElement).value) || 5,
         donutThickness: Number(($("opt-thickness") as HTMLInputElement).value) || 45,
 
         segmentCornerRadius: Number(($("opt-segcorner") as HTMLInputElement).value) || 0,

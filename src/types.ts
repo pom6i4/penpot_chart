@@ -22,8 +22,11 @@ export interface ChartSpec {
     showGrid: boolean;
     showCenterTotal: boolean;  // show center total text in donut chart
     showGridValues: boolean;   // show Y-axis value labels on grid
+    showHorizontalGrid: boolean; // show horizontal grid lines
+    showVerticalGrid: boolean;   // show vertical grid lines
     gridColor: string;        // grid line color (hex), default #EEEEEE
     gridLines: number;        // number of horizontal grid lines (2–20), default 5
+    verticalGridLines: number; // number of vertical grid lines (2–20), default 5
     // Donut-specific
     donutThickness: number;   // 0–100, % of outer radius used for ring (100 = pie)
     segmentGap: number;       // degrees between segments

@@ -291,10 +291,20 @@
       <summary class="accordion-header">Grid</summary>
       <div class="accordion-body">
         <div class="design-row">
-          <div class="design-col">
-            <label class="field-label">Grid Lines <span id="val-gridlines" class="slider-val">10</span></label>
-            <input id="opt-gridlines" type="range" min="1" max="20" value="10" class="slider" />
-          </div>
+          <label class="field-label" style="flex:1">
+            <input id="opt-hgrid" type="checkbox" checked /> Horizontal
+            <span id="val-hgridlines" class="slider-val">5</span>
+          </label>
+          <input id="opt-hgridlines" type="range" min="1" max="20" value="5" class="slider" style="flex:2" />
+        </div>
+        <div class="design-row">
+          <label class="field-label" style="flex:1">
+            <input id="opt-vgrid" type="checkbox" /> Vertical
+            <span id="val-vgridlines" class="slider-val">5</span>
+          </label>
+          <input id="opt-vgridlines" type="range" min="1" max="20" value="5" class="slider" style="flex:2" />
+        </div>
+        <div class="design-row">
           <div class="design-col design-col-narrow">
             <label class="field-label">Color</label>
             <input id="opt-gridcolor" type="color" value="#EEEEEE" class="field-input field-input-sm" style="padding:1px;height:28px;cursor:pointer" />

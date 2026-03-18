@@ -77,36 +77,28 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
 
     // Grid lines (including negative axis)
     if (showGrid) {
-        const gridLines = spec.gridLines ?? 5;
         const gridColor = spec.gridColor || "#EEEEEE";
         const showGridValues = spec.showGridValues ?? true;
-        for (let i = 0; i <= gridLines; i++) {
-            const y = chartY + chartH - (i / gridLines) * chartH;
-            const val = Math.round(minVal + ((maxVal - minVal) * i) / gridLines);
-            if (showGridValues) {
-                ops.push({
-                    kind: "create_text",
-                    text: String(val),
-                    x: padding,
-                    y: y - 7,
-                    width: axisWidth - 6,
-                    height: 14,
-                    fontSize: 10,
-                    color: "#999999",
-                    align: "right",
-                    name: `Y-axis: ${val}`,
-                });
+        const showH = spec.showHorizontalGrid ?? true;
+        const showV = spec.showVerticalGrid ?? false;
+        const hLines = spec.gridLines ?? 5;
+        const vLines = spec.verticalGridLines ?? 5;
+        if (showH) {
+            for (let i = 0; i <= hLines; i++) {
+                const y = chartY + chartH - (i / hLines) * chartH;
+                const val = Math.round(minVal + ((maxVal - minVal) * i) / hLines);
+                if (showGridValues) {
+                    ops.push({ kind: "create_text", text: String(val), x: padding, y: y - 7, width: axisWidth - 6, height: 14, fontSize: 10, color: "#999999", align: "right", name: `Y-axis: ${val}` });
+                }
+                if (i > 0) {
+                    ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}` });
+                }
             }
-            if (i > 0) {
-                ops.push({
-                    kind: "create_rect",
-                    x: chartX,
-                    y: y,
-                    width: chartW,
-                    height: 1,
-                    fill: gridColor,
-                    name: `Grid ${i}`,
-                });
+        }
+        if (showV) {
+            for (let i = 1; i < vLines; i++) {
+                const x = chartX + (i / vLines) * chartW;
+                ops.push({ kind: "create_rect", x, y: chartY, width: 1, height: chartH, fill: gridColor, name: `VGrid ${i}` });
             }
         }
         // Zero baseline when there are negative values
@@ -114,10 +106,8 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
             const zeroY = chartY + chartH - scale(0, minVal, maxVal, 0, chartH);
             ops.push({
                 kind: "create_rect",
-                x: chartX,
-                y: zeroY,
-                width: chartW,
-                height: 1.5,
+                x: chartX, y: zeroY,
+                width: chartW, height: 1.5,
                 fill: "#AAAAAA",
                 name: "Zero baseline",
             });
@@ -539,38 +529,32 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
 
     // Grid — vertical lines
     if (showGrid) {
-        const gridLines = spec.gridLines ?? 5;
         const gridColor = spec.gridColor || "#EEEEEE";
         const showGridValues = spec.showGridValues ?? true;
-        for (let i = 0; i <= gridLines; i++) {
-            const x = chartX + (i / gridLines) * chartW;
-            const val = Math.round((maxVal * i) / gridLines);
-
-            if (showGridValues) {
-                ops.push({
-                    kind: "create_text",
-                    text: String(val),
-                    x: x - 18,
-                    y: chartY + chartH + 4,
-                    width: 36,
-                    height: 14,
-                    fontSize: 10,
-                    color: "#999999",
-                    align: "center",
-                    name: `X-axis: ${val}`,
-                });
+        const showH = spec.showHorizontalGrid ?? true;
+        const showV = spec.showVerticalGrid ?? false;
+        const hLines = spec.gridLines ?? 5;
+        const vLines = spec.verticalGridLines ?? 5;
+        // For horizontal bars: "vertical" grid = value axis (X), "horizontal" grid = category axis (Y)
+        if (showV || showH) {
+            // Value axis lines (vertical in horizontal bar mode)
+            const valLines = showV ? vLines : (showH ? hLines : 0);
+            for (let i = 0; i <= valLines; i++) {
+                const x = chartX + (i / valLines) * chartW;
+                const val = Math.round((maxVal * i) / valLines);
+                if (showGridValues) {
+                    ops.push({ kind: "create_text", text: String(val), x: x - 18, y: chartY + chartH + 4, width: 36, height: 14, fontSize: 10, color: "#999999", align: "center", name: `X-axis: ${val}` });
+                }
+                if (i > 0 || valLines <= 1) {
+                    ops.push({ kind: "create_rect", x, y: chartY, width: 1, height: chartH, fill: gridColor, name: `VGrid ${i}` });
+                }
             }
-
-            if (i > 0 || gridLines <= 1) {
-                ops.push({
-                    kind: "create_rect",
-                    x: x,
-                    y: chartY,
-                    width: 1,
-                    height: chartH,
-                    fill: gridColor,
-                    name: `Grid ${i}`,
-                });
+        }
+        if (showH) {
+            // Category axis lines (horizontal in horizontal bar mode)
+            for (let i = 1; i < hLines; i++) {
+                const y = chartY + (i / hLines) * chartH;
+                ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}` });
             }
         }
     }
