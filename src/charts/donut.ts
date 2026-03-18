@@ -68,7 +68,7 @@ export function buildDonutChart(spec: ChartSpec): ChartOp[] {
     // donutThickness: 0 = thin ring, 100 = full pie
     const thickness = spec.donutThickness ?? 45;
     const innerR = spec.type === "donut" ? outerR * (1 - thickness / 100) : 0;
-    const gapAngle = spec.segmentGap ?? (data.length > 1 ? 2 : 0);
+    const gapAngle = spec.segmentGap ?? 0;
     const baseFontSize = spec.fontSize ?? 12;
     const userFontWeight = spec.fontWeight ?? "600";
     const segCornerPct = spec.segmentCornerRadius ?? 0;  // 0-100% of max possible
@@ -165,7 +165,8 @@ export function buildDonutChart(spec: ChartSpec): ChartOp[] {
     });
 
     // Center label (donut only)
-    if (innerR > 0) {
+    const showCenter = spec.showCenterTotal ?? true;
+    if (innerR > 0 && showCenter) {
         ops.push({
             kind: "create_text",
             text: String(total),

@@ -5,26 +5,41 @@ import { scale } from "./utils";
 
 /**
  * Build a vertical bar chart as Penpot operations.
+ * Supports three modes: single, stacked, grouped.
  */
 export function buildBarChart(spec: ChartSpec): ChartOp[] {
     const ops: ChartOp[] = [];
     const { data, palette, width, height, title, showLabels, showValues, showGrid } = spec;
     if (data.length === 0) return ops;
 
+    const barMode = spec.barMode ?? "single";
+    const seriesCount = (barMode !== "single" && data[0]?.values) ? data[0].values.length : 1;
+
     const padding = 24;
     const titleHeight = title ? 40 : 0;
     const labelHeight = showLabels ? 28 : 0;
+    const legendHeight = (barMode !== "single" && seriesCount > 1) ? 28 : 0;
     const axisWidth = 40;
 
     const chartX = padding + axisWidth;
     const chartY = titleHeight + padding;
     const chartW = width - padding * 2 - axisWidth;
-    const chartH = height - titleHeight - padding * 2 - labelHeight;
+    const chartH = height - titleHeight - padding * 2 - labelHeight - legendHeight;
 
-    const maxVal = Math.max(...data.map((d) => d.value));
+    // Calculate max value based on mode
+    let maxVal: number;
+    if (barMode === "stacked" && seriesCount > 1) {
+        // Max is the largest total (sum of values per category)
+        maxVal = Math.max(...data.map((d) => d.values ? d.values.reduce((s, v) => s + v, 0) : d.value));
+    } else if (barMode === "grouped" && seriesCount > 1) {
+        // Max is the single largest individual value across all series
+        maxVal = Math.max(...data.flatMap((d) => d.values ?? [d.value]));
+    } else {
+        maxVal = Math.max(...data.map((d) => d.value));
+    }
 
-    // Bar gap as percentage of chart width (0% = no gap at all)
-    const gapPercent = spec.barGap ?? 20;
+    // Bar gap as percentage of chart width
+    const gapPercent = spec.barGap ?? 0;
     const totalGapWidth = chartW * (gapPercent / 100);
     const gapPerSlot = data.length > 1 ? totalGapWidth / (data.length + 1) : totalGapWidth / 2;
     const slotWidth = data.length > 1
@@ -33,13 +48,14 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
 
     // Bar width as percentage of slot width
     const barWidthPct = spec.barWidthPercent ?? 80;
-    const barWidth = Math.max(1, slotWidth * (barWidthPct / 100));
-    const barInsetX = (slotWidth - barWidth) / 2;
+    const fullBarWidth = Math.max(1, slotWidth * (barWidthPct / 100));
+    const barInsetX = (slotWidth - fullBarWidth) / 2;
 
     const baseFontSize = spec.fontSize ?? 12;
     const userFontWeight = spec.fontWeight ?? "600";
     const strokeCol = spec.strokeColor || "";
     const strokeW = spec.strokeWidth ?? 0;
+    const seriesNames = spec.seriesNames ?? [];
 
     // Title
     if (title) {
@@ -61,26 +77,29 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
     if (showGrid) {
         const gridLines = spec.gridLines ?? 5;
         const gridColor = spec.gridColor || "#EEEEEE";
+        const showGridValues = spec.showGridValues ?? true;
         for (let i = 0; i <= gridLines; i++) {
             const y = chartY + chartH - (i / gridLines) * chartH;
             const val = Math.round((maxVal * i) / gridLines);
 
             // Y-axis label
-            ops.push({
-                kind: "create_text",
-                text: String(val),
-                x: padding,
-                y: y - 7,
-                width: axisWidth - 6,
-                height: 14,
-                fontSize: 10,
-                color: "#999999",
-                align: "right",
-                name: `Y-axis: ${val}`,
-            });
+            if (showGridValues) {
+                ops.push({
+                    kind: "create_text",
+                    text: String(val),
+                    x: padding,
+                    y: y - 7,
+                    width: axisWidth - 6,
+                    height: 14,
+                    fontSize: 10,
+                    color: "#999999",
+                    align: "right",
+                    name: `Y-axis: ${val}`,
+                });
+            }
 
-            // Grid line (thin rect)
-            if (i > 0) {
+            // Grid line — always draw baseline at i=0
+            if (i > 0 || gridLines <= 1) {
                 ops.push({
                     kind: "create_rect",
                     x: chartX,
@@ -94,65 +113,241 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
         }
     }
 
-    // Bars + labels
-    data.forEach((dp, i) => {
-        const color = dp.color || getColor(palette, i);
-        const barH = scale(dp.value, 0, maxVal, 0, chartH);
-        const barX = chartX + gapPerSlot + i * (slotWidth + gapPerSlot) + barInsetX;
-        const barY = chartY + chartH - barH;
+    // ─── Render bars based on mode ─────────────────────────────
 
-        // Corner radius: percentage of max possible (min(width,height)/2)
-        const barCornerPct = spec.barCornerRadius ?? 5;
-        const maxBarCorner = Math.min(barWidth, barH) / 2;
-        const barCorner = Math.round(maxBarCorner * (barCornerPct / 100));
+    if (barMode === "stacked" && seriesCount > 1) {
+        // STACKED: multiple series stacked within each category
+        data.forEach((dp, catIdx) => {
+            const values = dp.values ?? [dp.value];
+            const totalVal = values.reduce((s, v) => s + v, 0);
+            const barX = chartX + gapPerSlot + catIdx * (slotWidth + gapPerSlot) + barInsetX;
 
-        // Bar
-        ops.push({
-            kind: "create_rect",
-            x: barX,
-            y: barY,
-            width: barWidth,
-            height: barH,
-            fill: color,
-            cornerRadius: barCorner,
-            strokeColor: strokeW > 0 ? strokeCol : undefined,
-            strokeWidth: strokeW > 0 ? strokeW : undefined,
-            name: `Bar: ${dp.label}`,
+            let cumY = chartY + chartH; // start from baseline
+
+            values.forEach((val, serIdx) => {
+                const segH = scale(val, 0, maxVal, 0, chartH);
+                const segY = cumY - segH;
+                const color = getColor(palette, serIdx);
+
+                // Corner radius only on top segment
+                const isTop = serIdx === values.length - 1;
+                const barCornerPct = spec.barCornerRadius ?? 5;
+                const maxBarCorner = Math.min(fullBarWidth, segH) / 2;
+                const barCorner = isTop ? Math.round(maxBarCorner * (barCornerPct / 100)) : 0;
+
+                ops.push({
+                    kind: "create_rect",
+                    x: barX,
+                    y: segY,
+                    width: fullBarWidth,
+                    height: segH,
+                    fill: color,
+                    cornerRadius: barCorner,
+                    strokeColor: strokeW > 0 ? strokeCol : undefined,
+                    strokeWidth: strokeW > 0 ? strokeW : undefined,
+                    name: `Bar: ${dp.label} / ${seriesNames[serIdx] || `S${serIdx + 1}`}`,
+                });
+
+                cumY = segY;
+            });
+
+            // Total value on top
+            if (showValues) {
+                const totalH = scale(totalVal, 0, maxVal, 0, chartH);
+                ops.push({
+                    kind: "create_text",
+                    text: String(totalVal),
+                    x: barX,
+                    y: chartY + chartH - totalH - 18,
+                    width: fullBarWidth,
+                    height: 16,
+                    fontSize: 11,
+                    fontWeight: userFontWeight,
+                    color: "#555555",
+                    align: "center",
+                    name: `Value: ${dp.label}`,
+                });
+            }
+
+            // Bottom label
+            if (showLabels) {
+                ops.push({
+                    kind: "create_text",
+                    text: dp.label,
+                    x: barX - 4,
+                    y: chartY + chartH + 6,
+                    width: fullBarWidth + 8,
+                    height: 20,
+                    fontSize: 10,
+                    color: "#777777",
+                    align: "center",
+                    name: `Label: ${dp.label}`,
+                });
+            }
         });
 
-        // Value on top
-        if (showValues) {
-            ops.push({
-                kind: "create_text",
-                text: String(dp.value),
-                x: barX,
-                y: barY - 18,
-                width: barWidth,
-                height: 16,
-                fontSize: 11,
-                fontWeight: userFontWeight,
-                color: "#555555",
-                align: "center",
-                name: `Value: ${dp.label}`,
-            });
-        }
+    } else if (barMode === "grouped" && seriesCount > 1) {
+        // GROUPED: sub-bars side by side within each category
+        const subBarGap = 2;
+        const subBarWidth = Math.max(1, (fullBarWidth - subBarGap * (seriesCount - 1)) / seriesCount);
 
-        // Bottom label
-        if (showLabels) {
+        data.forEach((dp, catIdx) => {
+            const values = dp.values ?? [dp.value];
+            const barXStart = chartX + gapPerSlot + catIdx * (slotWidth + gapPerSlot) + barInsetX;
+
+            values.forEach((val, serIdx) => {
+                const subBarX = barXStart + serIdx * (subBarWidth + subBarGap);
+                const barH = scale(val, 0, maxVal, 0, chartH);
+                const barY = chartY + chartH - barH;
+                const color = getColor(palette, serIdx);
+
+                const barCornerPct = spec.barCornerRadius ?? 5;
+                const maxBarCorner = Math.min(subBarWidth, barH) / 2;
+                const barCorner = Math.round(maxBarCorner * (barCornerPct / 100));
+
+                ops.push({
+                    kind: "create_rect",
+                    x: subBarX,
+                    y: barY,
+                    width: subBarWidth,
+                    height: barH,
+                    fill: color,
+                    cornerRadius: barCorner,
+                    strokeColor: strokeW > 0 ? strokeCol : undefined,
+                    strokeWidth: strokeW > 0 ? strokeW : undefined,
+                    name: `Bar: ${dp.label} / ${seriesNames[serIdx] || `S${serIdx + 1}`}`,
+                });
+
+                // Individual value on top
+                if (showValues) {
+                    ops.push({
+                        kind: "create_text",
+                        text: String(val),
+                        x: subBarX,
+                        y: barY - 16,
+                        width: subBarWidth,
+                        height: 14,
+                        fontSize: 9,
+                        fontWeight: userFontWeight,
+                        color: "#555555",
+                        align: "center",
+                        name: `Value: ${dp.label}/${seriesNames[serIdx] || `S${serIdx + 1}`}`,
+                    });
+                }
+            });
+
+            // Bottom label (centered under the group)
+            if (showLabels) {
+                const barXStart2 = chartX + gapPerSlot + catIdx * (slotWidth + gapPerSlot) + barInsetX;
+                ops.push({
+                    kind: "create_text",
+                    text: dp.label,
+                    x: barXStart2 - 4,
+                    y: chartY + chartH + 6,
+                    width: fullBarWidth + 8,
+                    height: 20,
+                    fontSize: 10,
+                    color: "#777777",
+                    align: "center",
+                    name: `Label: ${dp.label}`,
+                });
+            }
+        });
+
+    } else {
+        // SINGLE: original single-series bar chart
+        data.forEach((dp, i) => {
+            const color = dp.color || getColor(palette, i);
+            const barH = scale(dp.value, 0, maxVal, 0, chartH);
+            const barX = chartX + gapPerSlot + i * (slotWidth + gapPerSlot) + barInsetX;
+            const barY = chartY + chartH - barH;
+
+            const barCornerPct = spec.barCornerRadius ?? 5;
+            const maxBarCorner = Math.min(fullBarWidth, barH) / 2;
+            const barCorner = Math.round(maxBarCorner * (barCornerPct / 100));
+
+            ops.push({
+                kind: "create_rect",
+                x: barX,
+                y: barY,
+                width: fullBarWidth,
+                height: barH,
+                fill: color,
+                cornerRadius: barCorner,
+                strokeColor: strokeW > 0 ? strokeCol : undefined,
+                strokeWidth: strokeW > 0 ? strokeW : undefined,
+                name: `Bar: ${dp.label}`,
+            });
+
+            if (showValues) {
+                ops.push({
+                    kind: "create_text",
+                    text: String(dp.value),
+                    x: barX,
+                    y: barY - 18,
+                    width: fullBarWidth,
+                    height: 16,
+                    fontSize: 11,
+                    fontWeight: userFontWeight,
+                    color: "#555555",
+                    align: "center",
+                    name: `Value: ${dp.label}`,
+                });
+            }
+
+            if (showLabels) {
+                ops.push({
+                    kind: "create_text",
+                    text: dp.label,
+                    x: barX - 4,
+                    y: chartY + chartH + 6,
+                    width: fullBarWidth + 8,
+                    height: 20,
+                    fontSize: 10,
+                    color: "#777777",
+                    align: "center",
+                    name: `Label: ${dp.label}`,
+                });
+            }
+        });
+    }
+
+    // ─── Legend for multi-series ────────────────────────────────
+    if (barMode !== "single" && seriesCount > 1) {
+        const legendY = height - padding - legendHeight + 4;
+        const legendItemW = 80;
+        const legendStartX = chartX;
+
+        for (let s = 0; s < seriesCount; s++) {
+            const lx = legendStartX + s * legendItemW;
+            const color = getColor(palette, s);
+
+            // Color dot
+            ops.push({
+                kind: "create_rect",
+                x: lx,
+                y: legendY + 4,
+                width: 10,
+                height: 10,
+                fill: color,
+                cornerRadius: 2,
+                name: `Legend dot: ${seriesNames[s] || `S${s + 1}`}`,
+            });
+
+            // Label
             ops.push({
                 kind: "create_text",
-                text: dp.label,
-                x: barX - 4,
-                y: chartY + chartH + 6,
-                width: barWidth + 8,
-                height: 20,
+                text: seriesNames[s] || `Series ${s + 1}`,
+                x: lx + 14,
+                y: legendY + 2,
+                width: legendItemW - 18,
+                height: 16,
                 fontSize: 10,
-                color: "#777777",
-                align: "center",
-                name: `Label: ${dp.label}`,
+                color: "#666666",
+                name: `Legend: ${seriesNames[s] || `S${s + 1}`}`,
             });
         }
-    });
+    }
 
     return ops;
 }

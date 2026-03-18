@@ -4,7 +4,8 @@ export type ChartType = "bar" | "donut" | "line" | "area" | "radar";
 
 export interface DataPoint {
     label: string;
-    value: number;
+    value: number;        // primary value (single-series)
+    values?: number[];    // multi-series values (for stacked/grouped bar)
     color?: string;
 }
 
@@ -19,6 +20,8 @@ export interface ChartSpec {
     showValues: boolean;
     showLegend: boolean;
     showGrid: boolean;
+    showCenterTotal: boolean;  // show center total text in donut chart
+    showGridValues: boolean;   // show Y-axis value labels on grid
     gridColor: string;        // grid line color (hex), default #EEEEEE
     gridLines: number;        // number of horizontal grid lines (2–20), default 5
     // Donut-specific
@@ -30,6 +33,8 @@ export interface ChartSpec {
     barGap: number;           // gap between bars as % of chart width (0–100)
     barCornerRadius: number;  // bar corner radius in px (0–999)
     barWidthPercent: number;  // bar width as % of available slot (10–100)
+    barMode: "single" | "stacked" | "grouped";  // bar chart sub-type
+    seriesNames: string[];    // column headers for multi-series
     // Line/Area/Radar shared
     lineWidth: number;        // stroke width (1–128)
     pointSize: number;        // data point dot radius (0–128, 0=hidden)

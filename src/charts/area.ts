@@ -50,21 +50,24 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
     if (showGrid) {
         const gridLines = spec.gridLines ?? 5;
         const gridColor = spec.gridColor || "#EEEEEE";
+        const showGridValues = spec.showGridValues ?? true;
         for (let i = 0; i <= gridLines; i++) {
             const y = chartY + chartH - (i / gridLines) * chartH;
             const val = Math.round(minVal + ((maxVal - minVal) * i) / gridLines);
-            ops.push({
-                kind: "create_text",
-                text: String(val),
-                x: padding,
-                y: y - 7,
-                width: axisWidth - 6,
-                height: 14,
-                fontSize: 10,
-                color: "#999999",
-                align: "right",
-                name: `Y-axis: ${val}`,
-            });
+            if (showGridValues) {
+                ops.push({
+                    kind: "create_text",
+                    text: String(val),
+                    x: padding,
+                    y: y - 7,
+                    width: axisWidth - 6,
+                    height: 14,
+                    fontSize: 10,
+                    color: "#999999",
+                    align: "right",
+                    name: `Y-axis: ${val}`,
+                });
+            }
             if (i > 0) {
                 ops.push({
                     kind: "create_rect",

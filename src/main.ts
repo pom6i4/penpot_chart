@@ -8,6 +8,7 @@ import type { ChartSpec, ChartType, DataPoint, PaletteEntry } from "./types";
 import { PALETTES } from "./data/palettes";
 import { generateRandomData } from "./data/random";
 import { parseData } from "./data/parser";
+import type { ParseResult } from "./data/parser";
 
 // ─── Theme ─────────────────────────────────────
 
@@ -18,7 +19,8 @@ document.documentElement.setAttribute("data-theme", theme);
 // ─── State ─────────────────────────────────────
 
 let currentType: ChartType = "donut";
-let currentData: DataPoint[] = generateRandomData("donut");
+let currentData: DataPoint[] = generateRandomData("donut").data;
+let currentSeriesNames: string[] = [];
 let currentPalette = PALETTES[0].name;
 let currentColors: string[] = [...PALETTES[0].colors];
 let isCustom = false;
@@ -108,7 +110,11 @@ function init() {
 
     // Data buttons
     $("btn-random").addEventListener("click", () => {
-        currentData = generateRandomData(currentType);
+        const barMode = ($("opt-barmode") as HTMLSelectElement)?.value || "single";
+        const multiSeries = currentType === "bar" && barMode !== "single";
+        const result = generateRandomData(currentType, undefined, multiSeries);
+        currentData = result.data;
+        currentSeriesNames = result.seriesNames ?? [];
         renderDataTable();
     });
 
@@ -123,8 +129,9 @@ function init() {
     $("btn-parse").addEventListener("click", () => {
         const area = $("paste-area") as HTMLTextAreaElement;
         const parsed = parseData(area.value);
-        if (parsed.length > 0) {
-            currentData = parsed;
+        if (parsed.data.length > 0) {
+            currentData = parsed.data;
+            if (parsed.seriesNames) currentSeriesNames = parsed.seriesNames;
             renderDataTable();
             area.style.display = "none";
             area.value = "";
@@ -142,11 +149,11 @@ function init() {
     // Design sliders — live value display
     const sliders: Array<[string, string, string]> = [
         ["opt-thickness", "val-thickness", "%"],
-        ["opt-gap", "val-gap", "°"],
+
         ["opt-segcorner", "val-segcorner", "%"],
         ["opt-angle", "val-angle", "°"],
         ["opt-fontsize", "val-fontsize", "px"],
-        ["opt-bargap", "val-bargap", "%"],
+
         ["opt-barwidth", "val-barwidth", "%"],
         ["opt-barcorner", "val-barcorner", "%"],
         ["opt-linewidth-line", "val-linewidth-line", ""],
@@ -235,7 +242,9 @@ function selectType(type: ChartType, skipDataRegen = false) {
     });
     if (!skipDataRegen) {
         // Auto-generate new random data matching the type
-        currentData = generateRandomData(type);
+        const result = generateRandomData(type);
+        currentData = result.data;
+        currentSeriesNames = result.seriesNames ?? [];
         renderDataTable();
     }
     updateDesignControls(type);
@@ -255,32 +264,75 @@ function updateDesignControls(type: ChartType) {
 
 function renderDataTable() {
     const tbody = $("data-tbody") as HTMLTableSectionElement;
+    const thead = document.getElementById("data-thead") as HTMLTableSectionElement;
     tbody.innerHTML = "";
+
+    // Detect multi-series
+    const isMulti = currentData.some(dp => dp.values && dp.values.length > 1);
+    const seriesCount = isMulti ? Math.max(...currentData.map(dp => dp.values?.length ?? 1)) : 1;
+
+    // Render dynamic header
+    if (thead) {
+        thead.innerHTML = "";
+        const hr = document.createElement("tr");
+        hr.innerHTML = `<th></th><th>Label</th>`;
+        if (isMulti) {
+            for (let s = 0; s < seriesCount; s++) {
+                hr.innerHTML += `<th>${currentSeriesNames[s] || `S${s + 1}`}</th>`;
+            }
+        } else {
+            hr.innerHTML += `<th>Value</th>`;
+        }
+        hr.innerHTML += `<th></th>`;
+        thead.appendChild(hr);
+    }
+
     currentData.forEach((dp, i) => {
         const color = currentColors[i % currentColors.length];
         const tr = document.createElement("tr");
+        let valueCells = "";
+        if (isMulti && dp.values) {
+            for (let s = 0; s < seriesCount; s++) {
+                valueCells += `<td><input class="data-series-val" data-i="${i}" data-s="${s}" type="number" value="${dp.values[s] ?? 0}" /></td>`;
+            }
+        } else {
+            valueCells = `<td><input class="data-value" data-i="${i}" type="number" value="${dp.value}" /></td>`;
+        }
         tr.innerHTML = `
       <td class="dot-cell"><span class="data-color-dot" data-i="${i}" style="background:${color}"></span></td>
       <td><input class="data-label" data-i="${i}" value="${dp.label}" /></td>
-      <td><input class="data-value" data-i="${i}" type="number" value="${dp.value}" /></td>
+      ${valueCells}
       <td><button class="btn-del-row" data-i="${i}">×</button></td>
     `;
         tbody.appendChild(tr);
     });
 
-    // Bind events
+    // Bind events — labels
     tbody.querySelectorAll(".data-label").forEach((input) => {
         input.addEventListener("change", (e) => {
             const idx = Number((e.target as HTMLElement).dataset.i);
             currentData[idx].label = (e.target as HTMLInputElement).value;
         });
     });
+    // Bind events — single value
     tbody.querySelectorAll(".data-value").forEach((input) => {
         input.addEventListener("change", (e) => {
             const idx = Number((e.target as HTMLElement).dataset.i);
             currentData[idx].value = Number((e.target as HTMLInputElement).value) || 0;
         });
     });
+    // Bind events — multi-series values
+    tbody.querySelectorAll(".data-series-val").forEach((input) => {
+        input.addEventListener("change", (e) => {
+            const el = e.target as HTMLInputElement;
+            const idx = Number(el.dataset.i);
+            const serIdx = Number(el.dataset.s);
+            if (!currentData[idx].values) currentData[idx].values = [];
+            currentData[idx].values![serIdx] = Number(el.value) || 0;
+            currentData[idx].value = currentData[idx].values!.reduce((s, v) => s + v, 0);
+        });
+    });
+    // Bind events — delete row
     tbody.querySelectorAll(".btn-del-row").forEach((btn) => {
         btn.addEventListener("click", (e) => {
             const idx = Number((e.target as HTMLElement).dataset.i);
@@ -288,6 +340,20 @@ function renderDataTable() {
             renderDataTable();
         });
     });
+
+    // CSV paste handler on tbody (#34)
+    tbody.onpaste = (e: ClipboardEvent) => {
+        const text = e.clipboardData?.getData("text");
+        if (text && (text.includes("\t") || text.includes(",") || text.includes(";"))) {
+            e.preventDefault();
+            const parsed = parseData(text);
+            if (parsed.data.length > 0) {
+                currentData = parsed.data;
+                if (parsed.seriesNames) currentSeriesNames = parsed.seriesNames;
+                renderDataTable();
+            }
+        }
+    };
 
     $("data-count").textContent = `${currentData.length} items`;
 }
@@ -440,7 +506,8 @@ function populateUIFromSpec(spec: ChartSpec) {
 
     // Data
     if (spec.data?.length) {
-        currentData = spec.data.map(d => ({ label: d.label, value: d.value, color: d.color }));
+        currentData = spec.data.map(d => ({ label: d.label, value: d.value, values: d.values, color: d.color }));
+        if (spec.seriesNames?.length) currentSeriesNames = spec.seriesNames;
         renderDataTable();
     }
 
@@ -469,15 +536,14 @@ function populateUIFromSpec(spec: ChartSpec) {
     ($("opt-values") as HTMLInputElement).checked = spec.showValues ?? true;
     ($("opt-legend") as HTMLInputElement).checked = spec.showLegend ?? true;
     ($("opt-grid") as HTMLInputElement).checked = spec.showGrid ?? true;
+    ($("opt-centertotal") as HTMLInputElement).checked = spec.showCenterTotal ?? true;
+    ($("opt-gridvalues") as HTMLInputElement).checked = spec.showGridValues ?? true;
 
     // Design sliders — donut
     const thicknessSlider = $("opt-thickness") as HTMLInputElement;
     thicknessSlider.value = String(spec.donutThickness ?? 45);
     $("val-thickness").textContent = `${thicknessSlider.value}%`;
 
-    const gapSlider = $("opt-gap") as HTMLInputElement;
-    gapSlider.value = String(spec.segmentGap ?? 2);
-    $("val-gap").textContent = `${gapSlider.value}°`;
 
     const segCornerSlider = $("opt-segcorner") as HTMLInputElement;
     segCornerSlider.value = String(spec.segmentCornerRadius ?? 0);
@@ -488,9 +554,9 @@ function populateUIFromSpec(spec: ChartSpec) {
     $("val-angle").textContent = `${angleSlider.value}°`;
 
     // Design sliders — bar
-    const barGapSlider = $("opt-bargap") as HTMLInputElement;
-    barGapSlider.value = String(spec.barGap ?? 20);
-    $("val-bargap").textContent = `${barGapSlider.value}%`;
+    const barModeSel = $("opt-barmode") as HTMLSelectElement;
+    if (barModeSel) barModeSel.value = spec.barMode ?? "single";
+
 
     const barWidthSlider = $("opt-barwidth") as HTMLInputElement;
     barWidthSlider.value = String(spec.barWidthPercent ?? 80);
@@ -599,15 +665,21 @@ function generate() {
         showValues: ($("opt-values") as HTMLInputElement).checked,
         showLegend: ($("opt-legend") as HTMLInputElement).checked,
         showGrid: ($("opt-grid") as HTMLInputElement).checked,
+        showCenterTotal: ($("opt-centertotal") as HTMLInputElement).checked,
+        showGridValues: ($("opt-gridvalues") as HTMLInputElement).checked,
         gridColor: ($("opt-gridcolor") as HTMLInputElement).value || "#EEEEEE",
         gridLines: Number(($("opt-gridlines") as HTMLInputElement).value) || 10,
         donutThickness: Number(($("opt-thickness") as HTMLInputElement).value) || 45,
-        segmentGap: Number(($("opt-gap") as HTMLInputElement).value),
+
         segmentCornerRadius: Number(($("opt-segcorner") as HTMLInputElement).value) || 0,
         startAngle: Number(($("opt-angle") as HTMLInputElement).value) || 0,
-        barGap: Number(($("opt-bargap") as HTMLInputElement).value) ?? 20,
-        barCornerRadius: Number(($("opt-barcorner") as HTMLInputElement).value) || 5,
+
+        barCornerRadius: Number(($("opt-barcorner") as HTMLInputElement).value ?? 5),
         barWidthPercent: Number(($("opt-barwidth") as HTMLInputElement).value) || 80,
+        barMode: (($("opt-barmode") as HTMLSelectElement)?.value || "single") as "single" | "stacked" | "grouped",
+        seriesNames: [...currentSeriesNames],
+        barGap: 0,
+        segmentGap: 0,
         lineWidth: Number((document.getElementById(`opt-linewidth-${currentType}`) as HTMLInputElement)?.value ?? 2.5),
         pointSize: Number((document.getElementById(`opt-pointsize-${currentType}`) as HTMLInputElement)?.value ?? 4),
         fillOpacity: Number((document.getElementById(`opt-fillopacity-${currentType}`) as HTMLInputElement)?.value ?? 25),

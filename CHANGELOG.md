@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.8.0] — 2026-03-18
+
+### Added
+- **Stacked & Grouped bar chart** (#33): new Bar Mode selector (Single / Stacked / Grouped) — stacked accumulates series vertically, grouped puts sub-bars side by side. Auto-legend for multi-series modes
+- **Data table with CSV paste** (#34): pasting tabular data (CSV/TSV) directly into the data table auto-parses multi-column data. Dynamic column headers for multi-series
+- **Center Total toggle** (#27): new Display checkbox to show/hide the center sum text in Donut charts — disabled = no "Total" / value in the center
+- **Grid Values toggle** (#30): new Display checkbox to show/hide Y-axis value labels on Bar, Line, and Area charts
+
+### Fixed
+- **Bar: corner radius 0 still rounded** (#32): `Number(value) || 5` treated 0 as falsy and defaulted to 5%; also `if (op.cornerRadius)` skipped zero — both fixed to properly allow radius 0
+- **Viewport shifts on chart update** (#24): viewport no longer recenters when updating an existing chart — only centers on new chart generation
+- **Chart group dimensions mismatch** (#23): added transparent bounding rect (`Bounds`) to enforce exact W×H from plugin settings
+- **Undo requires 10-20 Ctrl+Z** (#25): wrapped all chart operations in a single Penpot undo block (`undoBlockBegin/Finish`) — entire chart is now undone with one Ctrl+Z
+
+### Changed
+- **Grid Lines minimum = 1** (#31): slider min changed from 2 to 1; when gridLines=1, a single baseline is drawn at zero
+
+### Removed
+- **Bar Gap slider** (#28): removed Bar Gap control from UI, bars now render edge-to-edge by default
+- **Segment Gap slider** (#26): removed Segment Gap control from Donut UI, segments now render without gaps by default
+
 ## [1.7.0] — 2026-03-12
 
 ### Added

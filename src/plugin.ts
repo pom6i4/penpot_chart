@@ -86,6 +86,13 @@ function buildFromSpec(spec: ChartSpec): ChartOp[] {
 
 penpot.ui.onMessage<PluginMessage>((message) => {
     if (message.kind === "generate" || message.kind === "update") {
+        // Wrap entire chart operation in a single undo block (#25)
+        let undoBlockId: symbol | undefined;
+        try {
+            undoBlockId = penpot.history.undoBlockBegin();
+        } catch (_) {
+            // API may not be available in older Penpot versions
+        }
         try {
             const spec = message.spec;
             let overrideX: number | undefined;
@@ -107,12 +114,13 @@ penpot.ui.onMessage<PluginMessage>((message) => {
             }
 
             const ops = buildFromSpec(spec);
-            const result = executeOps(ops, spec.width, spec.height, spec.title || spec.type, spec.fontFamily, spec.fontWeight, overrideX);
+            const isUpdate = message.kind === "update";
+            const result = executeOps(ops, spec.width, spec.height, spec.title || spec.type, spec.fontFamily, spec.fontWeight, overrideX, isUpdate);
 
             // Store spec on the created group for future editing
             if (result.group) {
                 result.group.setPluginData("chart-spec", JSON.stringify(spec));
-                result.group.setPluginData("chart-version", "1.5.0");
+                result.group.setPluginData("chart-version", "1.8.0");
                 // If updating, move group to exact old position
                 if (overrideY !== undefined) {
                     result.group.y = overrideY;
@@ -133,6 +141,13 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                 elementCount: 0,
                 error: msg,
             });
+        } finally {
+            // Close undo block so all operations are undone as one step
+            if (undoBlockId) {
+                try {
+                    penpot.history.undoBlockFinish(undoBlockId);
+                } catch (_) { }
+            }
         }
     }
 });
@@ -141,7 +156,7 @@ penpot.ui.onMessage<PluginMessage>((message) => {
  * Execute chart operations against the Penpot API.
  * Creates a board (frame) containing all chart elements.
  */
-function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: string, fontId?: string, specFontWeight?: string, overrideX?: number): { count: number; group: any } {
+function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: string, fontId?: string, specFontWeight?: string, overrideX?: number, isUpdate?: boolean): { count: number; group: any } {
     const page = penpot.currentPage;
     if (!page) return { count: 0, group: null };
 
@@ -168,6 +183,20 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
     // Create chart elements, bucket by group
     const groupBuckets: Map<string, any[]> = new Map();
     const ungrouped: any[] = [];
+
+    // Add transparent bounding rect to enforce exact chart dimensions (#23)
+    try {
+        const boundingRect = penpot.createRectangle();
+        if (boundingRect) {
+            boundingRect.name = "Bounds";
+            boundingRect.x = offsetX;
+            boundingRect.y = 0;
+            boundingRect.resize(chartW, chartH);
+            boundingRect.fills = [{ fillColor: "#000000", fillOpacity: 0 }];
+            boundingRect.opacity = 0;
+            ungrouped.unshift(boundingRect);
+        }
+    } catch (_) { }
 
     for (const op of ops) {
         try {
@@ -241,7 +270,7 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
                         shape.y = op.y;
                         shape.resize(op.width, op.height);
                         shape.fills = [{ fillColor: op.fill, fillOpacity: 1 }];
-                        if (op.cornerRadius) shape.borderRadius = op.cornerRadius;
+                        if (op.cornerRadius != null) shape.borderRadius = op.cornerRadius;
                         // Apply stroke if specified
                         if (op.strokeColor && op.strokeWidth && op.strokeWidth > 0) {
                             try {
@@ -339,10 +368,12 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
         }
     }
 
-    // Center viewport
-    try {
-        penpot.viewport.center = { x: offsetX + chartW / 2, y: chartH / 2 };
-    } catch (_) { }
+    // Center viewport only for new charts, not updates (#24)
+    if (!isUpdate) {
+        try {
+            penpot.viewport.center = { x: offsetX + chartW / 2, y: chartH / 2 };
+        } catch (_) { }
+    }
 
     const total = [...groupBuckets.values()].reduce((s, a) => s + a.length, 0) + ungrouped.length;
     console.log(`[penpot-chart] Created ${total} elements "${chartName}"`);

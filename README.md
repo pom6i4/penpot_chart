@@ -3,7 +3,7 @@
 > Create beautiful, fully editable charts directly on your Penpot canvas.
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-1.7.0-green)
+![Version](https://img.shields.io/badge/version-1.8.0-green)
 ![Penpot](https://img.shields.io/badge/Penpot-plugin-teal)
 
 ## Features
@@ -74,7 +74,7 @@ In Penpot → **Plugin Manager** → paste `http://localhost:4401/manifest.json`
 2. Pick a chart type (Donut, Bar, Line, Area, Radar)
 3. Enter data manually, click **Random** for sample data, or paste CSV/JSON
 4. Customize palette, toggle labels/values/legend/grid
-5. Adjust design controls (Ring Thickness, Bar Gap, Line Width, etc.)
+5. Adjust design controls (Ring Thickness, Bar Width, Line Width, etc.)
 6. Click **Generate** — chart appears on canvas as grouped native shapes
 
 ### Update an existing chart
@@ -87,25 +87,25 @@ In Penpot → **Plugin Manager** → paste `http://localhost:4401/manifest.json`
 
 ### Donut / Pie
 
-Ring chart with customizable thickness (100% = solid pie), segment gap, and start angle.
+Ring chart with customizable thickness (100% = solid pie) and start angle.
 
 | Control | Range | Description |
 |---------|-------|-------------|
 | Ring Thickness | 10–100% | Ring width. 100% = solid pie |
-| Segment Gap | 0–10° | Space between segments |
+
 | Corner Radius | 0–100% | Segment corner rounding (% of max possible) |
 | Start Angle | 0–360° | Rotation offset (15° steps) |
 
 ### Bar
 
-Vertical bar chart with labels, values, and optional grid.
+Vertical bar chart with labels, values, and optional grid. Supports single, stacked, and grouped modes for multi-series data.
 
 | Control | Range | Description |
 |---------|-------|-------------|
-| Bar Gap | 0–80% | Space between bars (% of chart width) |
+| Mode | Single / Stacked / Grouped | Bar chart sub-type (stacked = accumulated, grouped = side-by-side) |
 | Bar Width | 10–100% | Bar width (% of slot width) |
 | Corner Radius | 0–100% | Bar corner rounding. 100% = pill shape |
-| Grid Lines | 2–10 | Number of horizontal grid lines |
+| Grid Lines | 1–10 | Number of horizontal grid lines |
 | Grid Color | picker | Grid line color (default `#EEEEEE`) |
 
 ### Line
@@ -157,8 +157,10 @@ Spider/radar chart for multi-axis data comparison.
 
 | Format | Example |
 |--------|---------|
-| **CSV** | `Alpha, 34` (comma / tab / semicolon separated) |
+| **CSV (2-col)** | `Alpha, 34` (comma / tab / semicolon separated) |
+| **CSV (multi)** | `Label, 2024, 2025, 2026` (auto-detects multi-series for stacked/grouped) |
 | **JSON** | `[{"label":"A","value":10},{"label":"B","value":20}]` |
+| **Direct paste** | Ctrl+V tabular data directly into the data table |
 | **Manual** | Add/edit/delete rows in the data table |
 
 ## Output Structure
