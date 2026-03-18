@@ -112,10 +112,10 @@ function init() {
     $("btn-random").addEventListener("click", () => {
         const barMode = ($("opt-barmode") as HTMLSelectElement)?.value || "single";
         const isBarMulti = currentType === "bar" && barMode !== "single";
-        const sc = Number((document.getElementById("opt-seriescount") as HTMLSelectElement)?.value) || 3;
+        const sc = Math.max(1, currentData[0]?.values?.length ?? 1);
         const isFloating = currentType === "bar" && (document.getElementById("opt-floating-bar") as HTMLInputElement)?.checked;
-        // line/area + radar can use multi-series when series count is available
-        const isLineAreaMulti = (currentType === "line" || currentType === "area" || currentType === "radar" || currentType === "mixed") && sc > 1
+        // line/area + radar can use multi-series when + Series is visible
+        const isLineAreaMulti = (currentType === "line" || currentType === "area" || currentType === "radar" || currentType === "mixed" || currentType === "scatter")
             && document.getElementById("btn-add-series")?.style.display !== "none";
         const result = generateRandomData(currentType, undefined, isBarMulti || isLineAreaMulti, sc);
         
@@ -139,8 +139,6 @@ function init() {
         barModeEl.addEventListener("change", () => {
             const mode = (barModeEl as HTMLSelectElement).value;
             const show = mode !== "single";
-            const scEl = document.getElementById("opt-seriescount");
-            if (scEl) scEl.style.display = show ? "" : "none";
             const addSeriesBtn = document.getElementById("btn-add-series");
             if (addSeriesBtn) addSeriesBtn.style.display = show ? "" : "none";
         });
@@ -325,20 +323,16 @@ function updateDesignControls(type: ChartType) {
         (el as HTMLElement).style.display = visible ? "" : "none";
     });
 
-    // Show + Series and Series Count for line/area (always), bar (stacked/grouped only)
+    // Show + Series for line/area (always), bar (stacked/grouped only)
     const addSeriesBtn = document.getElementById("btn-add-series");
-    const scEl = document.getElementById("opt-seriescount");
-    if (type === "line" || type === "area" || type === "radar" || type === "mixed") {
+    if (type === "line" || type === "area" || type === "radar" || type === "mixed" || type === "scatter") {
         if (addSeriesBtn) addSeriesBtn.style.display = "";
-        if (scEl) scEl.style.display = "";
     } else if (type === "bar") {
         const barMode = ($("opt-barmode") as HTMLSelectElement)?.value || "single";
         const show = barMode !== "single";
         if (addSeriesBtn) addSeriesBtn.style.display = show ? "" : "none";
-        if (scEl) scEl.style.display = show ? "" : "none";
     } else {
         if (addSeriesBtn) addSeriesBtn.style.display = "none";
-        if (scEl) scEl.style.display = "none";
     }
 }
 
@@ -637,16 +631,19 @@ function populateUIFromSpec(spec: ChartSpec) {
     const barModeSel = $("opt-barmode") as HTMLSelectElement;
     if (barModeSel) barModeSel.value = spec.barMode ?? "single";
 
-    // Show/hide series count and + Series button based on mode
-    const isMultiMode = spec.barMode && spec.barMode !== "single";
-    const scEl = document.getElementById("opt-seriescount");
-    if (scEl) scEl.style.display = isMultiMode ? "" : "none";
+    // Show/hide + Series button based on chart type and mode
     const addSeriesBtn2 = document.getElementById("btn-add-series");
-    if (addSeriesBtn2) addSeriesBtn2.style.display = isMultiMode ? "" : "none";
-
-    // Set series count from data
-    const scSel = document.getElementById("opt-seriescount") as HTMLSelectElement;
-    if (scSel && spec.seriesNames?.length) scSel.value = String(spec.seriesNames.length);
+    if (addSeriesBtn2) {
+        const t = spec.type;
+        if (t === "line" || t === "area" || t === "radar" || t === "mixed" || t === "scatter") {
+            addSeriesBtn2.style.display = "";
+        } else if (t === "bar") {
+            const isMultiMode = spec.barMode && spec.barMode !== "single";
+            addSeriesBtn2.style.display = isMultiMode ? "" : "none";
+        } else {
+            addSeriesBtn2.style.display = "none";
+        }
+    }
 
 
     const barWidthSlider = $("opt-barwidth") as HTMLInputElement;

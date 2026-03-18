@@ -1,6 +1,6 @@
 // ─── Chart Types ───────────────────────────────────────────
 
-export type ChartType = "bar" | "donut" | "line" | "area" | "radar" | "mixed";
+export type ChartType = "bar" | "donut" | "line" | "area" | "radar" | "mixed" | "scatter";
 
 export interface DataPoint {
     label: string;

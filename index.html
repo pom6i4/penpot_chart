@@ -71,6 +71,16 @@
           </svg>
           <span>Mixed</span>
         </button>
+        <button class="chart-type-btn" data-type="scatter" title="Scatter">
+          <svg width="20" height="20" viewBox="0 0 20 20">
+            <circle cx="4" cy="6" r="2.5" fill="currentColor" opacity="0.7" />
+            <circle cx="9" cy="14" r="2.5" fill="currentColor" opacity="0.7" />
+            <circle cx="14" cy="4" r="2.5" fill="currentColor" opacity="0.7" />
+            <circle cx="17" cy="10" r="2.5" fill="currentColor" opacity="0.7" />
+            <circle cx="7" cy="9" r="2.5" fill="currentColor" opacity="0.5" />
+          </svg>
+          <span>Scatter</span>
+        </button>
       </div>
     </section>
 
@@ -96,17 +106,6 @@
         <button id="btn-random" class="btn btn-sm">🎲 Random</button>
         <button id="btn-paste" class="btn btn-sm">📋 Paste CSV</button>
         <span id="data-count" class="header-badge" style="margin-left:auto">0 items</span>
-        <select id="opt-seriescount" class="field-select field-select-sm" style="display:none;width:50px">
-          <option value="2">2</option>
-          <option value="3" selected>3</option>
-          <option value="4">4</option>
-          <option value="5">5</option>
-          <option value="6">6</option>
-          <option value="7">7</option>
-          <option value="8">8</option>
-          <option value="9">9</option>
-          <option value="10">10</option>
-        </select>
       </div>
       <textarea id="paste-area" class="paste-area" style="display:none" placeholder="Paste CSV or JSON data here…"
         rows="4"></textarea>
@@ -288,7 +287,7 @@
     </details>
 
     <!-- ─── Grid ─────────────────────────────────── -->
-    <details class="accordion design-ctrl" data-charts="bar,line,area,radar,mixed">
+    <details class="accordion design-ctrl" data-charts="bar,line,area,radar,mixed,scatter">
       <summary class="accordion-header">Grid</summary>
       <div class="accordion-body">
         <div class="design-row">
