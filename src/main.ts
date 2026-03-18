@@ -126,6 +126,8 @@ function init() {
             const mode = (barModeEl as HTMLSelectElement).value;
             const scField = document.getElementById("series-count-field");
             if (scField) scField.style.display = mode !== "single" ? "" : "none";
+            const addSeriesBtn = document.getElementById("btn-add-series");
+            if (addSeriesBtn) addSeriesBtn.style.display = mode !== "single" ? "" : "none";
         });
     }
 
@@ -150,7 +152,26 @@ function init() {
     });
 
     $("btn-add-row").addEventListener("click", () => {
-        currentData.push({ label: `Item ${currentData.length + 1}`, value: Math.round(Math.random() * 50 + 10) });
+        const isMulti = currentData.some(dp => dp.values && dp.values.length > 1);
+        if (isMulti) {
+            const sc = currentData[0]?.values?.length ?? 1;
+            const values = Array.from({ length: sc }, () => Math.round(Math.random() * 50 + 10));
+            currentData.push({ label: `Item ${currentData.length + 1}`, value: values.reduce((s, v) => s + v, 0), values });
+        } else {
+            currentData.push({ label: `Item ${currentData.length + 1}`, value: Math.round(Math.random() * 50 + 10) });
+        }
+        renderDataTable();
+    });
+
+    // + Series: adds a new column (series) to all data rows
+    $("btn-add-series").addEventListener("click", () => {
+        const newIdx = currentSeriesNames.length;
+        currentSeriesNames.push(`Series ${String.fromCharCode(65 + newIdx)}`);  // A, B, C, ...
+        currentData.forEach(dp => {
+            if (!dp.values) dp.values = [dp.value];
+            dp.values.push(Math.round(Math.random() * 50 + 10));
+            dp.value = dp.values.reduce((s, v) => s + v, 0);
+        });
         renderDataTable();
     });
 
@@ -585,9 +606,12 @@ function populateUIFromSpec(spec: ChartSpec) {
     const barModeSel = $("opt-barmode") as HTMLSelectElement;
     if (barModeSel) barModeSel.value = spec.barMode ?? "single";
 
-    // Show/hide series count based on mode
+    // Show/hide series count and + Series button based on mode
+    const isMultiMode = spec.barMode && spec.barMode !== "single";
     const scField = document.getElementById("series-count-field");
-    if (scField) scField.style.display = (spec.barMode && spec.barMode !== "single") ? "" : "none";
+    if (scField) scField.style.display = isMultiMode ? "" : "none";
+    const addSeriesBtn = document.getElementById("btn-add-series");
+    if (addSeriesBtn) addSeriesBtn.style.display = isMultiMode ? "" : "none";
 
     // Set series count from data
     const scSel = document.getElementById("opt-seriescount") as HTMLSelectElement;
