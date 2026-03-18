@@ -212,6 +212,9 @@ function init() {
         ["opt-hgridlines", "val-hgridlines", ""],
         ["opt-vgridlines", "val-vgridlines", ""],
         ["opt-strokewidth", "val-strokewidth", ""],
+        ["opt-linewidth-mixed", "val-linewidth-mixed", ""],
+        ["opt-pointsize-mixed", "val-pointsize-mixed", ""],
+        ["opt-pointsize-scatter", "val-pointsize-scatter", ""],
     ];
     for (const [sliderId, labelId, suffix] of sliders) {
         const slider = document.getElementById(sliderId) as HTMLInputElement;
@@ -282,7 +285,7 @@ function init() {
         if (msg?.kind === "chart-deselected") {
             editGroupId = null;
             const btn = $("btn-generate");
-            btn.textContent = "Generate";
+            btn.textContent = "Create Chart";
             btn.classList.remove("btn-update");
             const status = $("status");
             if (status.classList.contains("editing")) {
@@ -322,6 +325,29 @@ function updateDesignControls(type: ChartType) {
         const charts = (el as HTMLElement).dataset.charts || "";
         const visible = charts.split(",").includes(type);
         (el as HTMLElement).style.display = visible ? "" : "none";
+    });
+
+    // Filter display toggles by chart type
+    document.querySelectorAll(".display-toggle").forEach((el) => {
+        const charts = (el as HTMLElement).dataset.charts || "";
+        (el as HTMLElement).style.display = charts.split(",").includes(type) ? "" : "none";
+    });
+
+    // Auto-open the matching accordion, close others
+    document.querySelectorAll(".design-ctrl").forEach((el) => {
+        const d = el as HTMLDetailsElement;
+        const charts = d.dataset.charts || "";
+        if (charts.split(",").includes(type)) {
+            // Open only the type-specific one (not shared like Grid/Stroke)
+            const isTypeSpecific = ["donut", "bar", "line", "area", "radar", "mixed", "scatter"].some(
+                t => d.querySelector(".accordion-header")?.textContent?.toLowerCase() === t
+            );
+            if (isTypeSpecific && d.querySelector(".accordion-header")?.textContent?.toLowerCase() === type) {
+                d.open = true;
+            } else if (isTypeSpecific) {
+                d.open = false;
+            }
+        }
     });
 
     // Show + Series for line/area (always), bar (stacked/grouped only)
@@ -430,7 +456,9 @@ function renderDataTable() {
         }
     };
 
-    $("data-count").textContent = `${currentData.length} items`;
+    const badge = $("data-count");
+    badge.textContent = `${currentData.length} items`;
+    badge.style.display = currentData.length > 0 ? "" : "none";
 }
 
 /** Sync color dots in data table when palette changes */
@@ -656,13 +684,13 @@ function populateUIFromSpec(spec: ChartSpec) {
     $("val-barcorner").textContent = barCornerSlider.value + "%";
 
     // Design sliders — per-chart-type controls
-    for (const suffix of ["line", "area", "radar"]) {
+    for (const suffix of ["line", "area", "radar", "mixed"]) {
         const lw = document.getElementById(`opt-linewidth-${suffix}`) as HTMLInputElement;
         if (lw) { lw.value = String(spec.lineWidth ?? 2.5); }
         const lwVal = document.getElementById(`val-linewidth-${suffix}`);
         if (lwVal) lwVal.textContent = String(spec.lineWidth ?? 2.5);
     }
-    for (const suffix of ["line", "radar"]) {
+    for (const suffix of ["line", "radar", "mixed", "scatter"]) {
         const ps = document.getElementById(`opt-pointsize-${suffix}`) as HTMLInputElement;
         if (ps) { ps.value = String(spec.pointSize ?? 4); }
         const psVal = document.getElementById(`val-pointsize-${suffix}`);

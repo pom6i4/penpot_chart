@@ -105,7 +105,7 @@
         <button id="btn-add-series" class="btn btn-sm" style="display:none">+ Series</button>
         <button id="btn-random" class="btn btn-sm">🎲 Random</button>
         <button id="btn-paste" class="btn btn-sm">📋 Paste CSV</button>
-        <span id="data-count" class="header-badge" style="margin-left:auto">0 items</span>
+        <span id="data-count" class="header-badge" style="margin-left:auto;display:none">0 items</span>
       </div>
       <textarea id="paste-area" class="paste-area" style="display:none" placeholder="Paste CSV or JSON data here…"
         rows="4"></textarea>
@@ -143,9 +143,9 @@
           <label class="toggle"><input type="checkbox" id="opt-labels" checked /><span>Labels</span></label>
           <label class="toggle"><input type="checkbox" id="opt-values" checked /><span>Values</span></label>
           <label class="toggle"><input type="checkbox" id="opt-legend" checked /><span>Legend</span></label>
-          <label class="toggle"><input type="checkbox" id="opt-grid" checked /><span>Grid</span></label>
-          <label class="toggle"><input type="checkbox" id="opt-centertotal" checked /><span>Center Total</span></label>
-          <label class="toggle"><input type="checkbox" id="opt-gridvalues" checked /><span>Grid Values</span></label>
+          <label class="toggle display-toggle" data-charts="bar,line,area,radar,mixed,scatter"><input type="checkbox" id="opt-grid" checked /><span>Grid</span></label>
+          <label class="toggle display-toggle" data-charts="donut"><input type="checkbox" id="opt-centertotal" checked /><span>Center Total</span></label>
+          <label class="toggle display-toggle" data-charts="bar,line,area,radar,mixed,scatter"><input type="checkbox" id="opt-gridvalues" checked /><span>Grid Values</span></label>
         </div>
       </div>
     </details>
@@ -286,6 +286,30 @@
       </div>
     </details>
 
+    <details class="accordion design-ctrl" data-charts="mixed">
+      <summary class="accordion-header">Mixed</summary>
+      <div class="accordion-body">
+        <div class="slider-field">
+          <label class="field-label">Line Width <span id="val-linewidth-mixed" class="slider-val">2.5</span></label>
+          <input id="opt-linewidth-mixed" type="range" min="1" max="128" value="2.5" step="0.5" class="slider" />
+        </div>
+        <div class="slider-field">
+          <label class="field-label">Point Size <span id="val-pointsize-mixed" class="slider-val">4</span></label>
+          <input id="opt-pointsize-mixed" type="range" min="0" max="128" value="4" class="slider" />
+        </div>
+      </div>
+    </details>
+
+    <details class="accordion design-ctrl" data-charts="scatter">
+      <summary class="accordion-header">Scatter</summary>
+      <div class="accordion-body">
+        <div class="slider-field">
+          <label class="field-label">Point Size <span id="val-pointsize-scatter" class="slider-val">5</span></label>
+          <input id="opt-pointsize-scatter" type="range" min="1" max="128" value="5" class="slider" />
+        </div>
+      </div>
+    </details>
+
     <!-- ─── Grid ─────────────────────────────────── -->
     <details class="accordion design-ctrl" data-charts="bar,line,area,radar,mixed,scatter">
       <summary class="accordion-header">Grid</summary>
@@ -303,18 +327,13 @@
             <span id="val-vgridlines" class="slider-val">5</span>
           </label>
           <input id="opt-vgridlines" type="range" min="1" max="20" value="5" class="slider" style="flex:2" />
-        </div>
-        <div class="design-row">
-          <div class="design-col design-col-narrow">
-            <label class="field-label">Color</label>
-            <input id="opt-gridcolor" type="color" value="#888888" class="field-input field-input-sm" style="padding:1px;height:28px;cursor:pointer" />
-          </div>
+          <input id="opt-gridcolor" type="color" value="#888888" class="field-input field-input-sm" style="padding:1px;width:32px;height:28px;cursor:pointer;flex-shrink:0" />
         </div>
       </div>
     </details>
 
     <!-- ─── Stroke ───────────────────────────────── -->
-    <details class="accordion">
+    <details class="accordion design-ctrl" data-charts="bar,line,area,mixed,scatter">
       <summary class="accordion-header">Stroke</summary>
       <div class="accordion-body">
         <div class="design-row">
@@ -352,6 +371,11 @@
           <label class="field-label">Family</label>
           <select id="opt-fontfamily" class="field-select">
             <option value="sourcesanspro">Source Sans Pro</option>
+            <option value="inter">Inter</option>
+            <option value="roboto">Roboto</option>
+            <option value="opensans">Open Sans</option>
+            <option value="notosans">Noto Sans</option>
+            <option value="montserrat">Montserrat</option>
           </select>
         </div>
       </div>
@@ -372,7 +396,7 @@
               max="2000" />
           </div>
         </div>
-        <button id="btn-generate" class="btn btn-generate">Generate</button>
+        <button id="btn-generate" class="btn btn-generate">Create Chart</button>
       </div>
       <div id="status" class="status"></div>
     </section>
