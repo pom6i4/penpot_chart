@@ -153,6 +153,16 @@ function init() {
     });
 
     $("btn-parse").addEventListener("click", () => {
+        doParse();
+    });
+
+    // Auto-parse on paste event
+    const pasteArea = $("paste-area") as HTMLTextAreaElement;
+    pasteArea.addEventListener("paste", () => {
+        setTimeout(() => doParse(), 50); // small delay for paste value to populate
+    });
+
+    function doParse() {
         const area = $("paste-area") as HTMLTextAreaElement;
         const parsed = parseData(area.value);
         if (parsed.data.length > 0) {
@@ -160,9 +170,10 @@ function init() {
             if (parsed.seriesNames) currentSeriesNames = parsed.seriesNames;
             renderDataTable();
             area.style.display = "none";
+            $("btn-parse").style.display = "none";
             area.value = "";
         }
-    });
+    }
 
     $("btn-add-row").addEventListener("click", () => {
         const isMulti = currentData.some(dp => dp.values && dp.values.length > 1);
@@ -201,20 +212,20 @@ function init() {
 
         ["opt-barwidth", "val-barwidth", "%"],
         ["opt-barcorner", "val-barcorner", "%"],
-        ["opt-linewidth-line", "val-linewidth-line", ""],
-        ["opt-linewidth-area", "val-linewidth-area", ""],
-        ["opt-linewidth-radar", "val-linewidth-radar", ""],
-        ["opt-pointsize-line", "val-pointsize-line", ""],
-        ["opt-pointsize-radar", "val-pointsize-radar", ""],
+        ["opt-linewidth-line", "val-linewidth-line", "px"],
+        ["opt-linewidth-area", "val-linewidth-area", "px"],
+        ["opt-linewidth-radar", "val-linewidth-radar", "px"],
+        ["opt-pointsize-line", "val-pointsize-line", "px"],
+        ["opt-pointsize-radar", "val-pointsize-radar", "px"],
         ["opt-fillopacity-area", "val-fillopacity-area", "%"],
         ["opt-fillopacity-radar", "val-fillopacity-radar", "%"],
         ["opt-gridlevels", "val-gridlevels", ""],
         ["opt-hgridlines", "val-hgridlines", ""],
         ["opt-vgridlines", "val-vgridlines", ""],
-        ["opt-strokewidth", "val-strokewidth", ""],
-        ["opt-linewidth-mixed", "val-linewidth-mixed", ""],
-        ["opt-pointsize-mixed", "val-pointsize-mixed", ""],
-        ["opt-pointsize-scatter", "val-pointsize-scatter", ""],
+        ["opt-strokewidth", "val-strokewidth", "px"],
+        ["opt-linewidth-mixed", "val-linewidth-mixed", "px"],
+        ["opt-pointsize-mixed", "val-pointsize-mixed", "px"],
+        ["opt-pointsize-scatter", "val-pointsize-scatter", "px"],
     ];
     for (const [sliderId, labelId, suffix] of sliders) {
         const slider = document.getElementById(sliderId) as HTMLInputElement;
@@ -688,13 +699,13 @@ function populateUIFromSpec(spec: ChartSpec) {
         const lw = document.getElementById(`opt-linewidth-${suffix}`) as HTMLInputElement;
         if (lw) { lw.value = String(spec.lineWidth ?? 2.5); }
         const lwVal = document.getElementById(`val-linewidth-${suffix}`);
-        if (lwVal) lwVal.textContent = String(spec.lineWidth ?? 2.5);
+        if (lwVal) lwVal.textContent = `${spec.lineWidth ?? 2.5}px`;
     }
     for (const suffix of ["line", "radar", "mixed", "scatter"]) {
         const ps = document.getElementById(`opt-pointsize-${suffix}`) as HTMLInputElement;
         if (ps) { ps.value = String(spec.pointSize ?? 4); }
         const psVal = document.getElementById(`val-pointsize-${suffix}`);
-        if (psVal) psVal.textContent = String(spec.pointSize ?? 4);
+        if (psVal) psVal.textContent = `${spec.pointSize ?? 4}px`;
     }
     for (const suffix of ["area", "radar"]) {
         const fo = document.getElementById(`opt-fillopacity-${suffix}`) as HTMLInputElement;
@@ -757,7 +768,7 @@ function populateUIFromSpec(spec: ChartSpec) {
     // Stroke
     const strokeWidthSlider = $("opt-strokewidth") as HTMLInputElement;
     strokeWidthSlider.value = String(spec.strokeWidth ?? 0);
-    $("val-strokewidth").textContent = strokeWidthSlider.value;
+    $("val-strokewidth").textContent = `${strokeWidthSlider.value}px`;
 
     ($("opt-strokecolor") as HTMLInputElement).value = spec.strokeColor || "#000000";
 
