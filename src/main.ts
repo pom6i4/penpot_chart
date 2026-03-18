@@ -185,14 +185,31 @@ function init() {
             if (msg.success) {
                 status.textContent = `✓ Created ${msg.elementCount} elements`;
                 status.className = "status success";
+                // If a groupId was returned (update or new), keep edit mode
+                if (msg.groupId) {
+                    editGroupId = msg.groupId;
+                    const btn = $("btn-generate");
+                    btn.textContent = "Update Chart";
+                    btn.classList.add("btn-update");
+                    setTimeout(() => {
+                        const chartName = ($("chart-title") as HTMLInputElement).value || currentType;
+                        status.textContent = `✎ Editing: ${chartName}`;
+                        status.className = "status editing";
+                    }, 2000);
+                } else {
+                    setTimeout(() => {
+                        status.textContent = "";
+                        status.className = "status";
+                    }, 4000);
+                }
             } else {
                 status.textContent = `✗ ${msg.error || "Error"}`;
                 status.className = "status error";
+                setTimeout(() => {
+                    status.textContent = "";
+                    status.className = "status";
+                }, 4000);
             }
-            setTimeout(() => {
-                status.textContent = "";
-                status.className = "status";
-            }, 4000);
         }
         // Handle theme change from sandbox
         if (msg?.kind === "themechange" && msg.theme) {
@@ -702,10 +719,8 @@ function generate() {
             { kind: "update", spec, groupId: editGroupId },
             "*"
         );
-        editGroupId = null;
-        const btn = $("btn-generate");
-        btn.textContent = "Generate";
-        btn.classList.remove("btn-update");
+        // Don't reset editGroupId here — result handler will update it
+        // with the new group's ID, keeping edit mode active
     } else {
         parent.postMessage(
             { kind: "generate", spec },

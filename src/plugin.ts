@@ -125,12 +125,17 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                 if (overrideY !== undefined) {
                     result.group.y = overrideY;
                 }
+                // Re-select the new group so selection is preserved after update
+                try {
+                    penpot.selection = [result.group];
+                } catch (_) { /* selection API may not be available */ }
             }
 
             penpot.ui.sendMessage({
                 kind: "result",
                 success: true,
                 elementCount: result.count,
+                groupId: result.group?.id,
             });
         } catch (error) {
             const msg = error instanceof Error ? error.message : String(error);

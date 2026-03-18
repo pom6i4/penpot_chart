@@ -68,6 +68,7 @@ export interface ResultMessage {
     success: boolean;
     elementCount: number;
     error?: string;
+    groupId?: string;
 }
 
 export interface ChartSelectedMessage {
