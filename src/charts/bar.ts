@@ -129,24 +129,44 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                 const segY = cumY - segH;
                 const color = getColor(palette, serIdx);
 
-                // Corner radius only on top segment
+                // Per-corner radius: bottom segment → bottom corners, top → top corners, middle → flat
+                const isBottom = serIdx === 0;
                 const isTop = serIdx === values.length - 1;
                 const barCornerPct = spec.barCornerRadius ?? 5;
                 const maxBarCorner = Math.min(fullBarWidth, segH) / 2;
-                const barCorner = isTop ? Math.round(maxBarCorner * (barCornerPct / 100)) : 0;
+                const r = Math.round(maxBarCorner * (barCornerPct / 100));
 
-                ops.push({
+                const rectOp: any = {
                     kind: "create_rect",
                     x: barX,
                     y: segY,
                     width: fullBarWidth,
                     height: segH,
                     fill: color,
-                    cornerRadius: barCorner,
+                    cornerRadius: 0, // default flat
                     strokeColor: strokeW > 0 ? strokeCol : undefined,
                     strokeWidth: strokeW > 0 ? strokeW : undefined,
                     name: `Bar: ${dp.label} / ${seriesNames[serIdx] || `S${serIdx + 1}`}`,
-                });
+                };
+
+                if (r > 0) {
+                    if (isTop) {
+                        rectOp.borderRadiusTopLeft = r;
+                        rectOp.borderRadiusTopRight = r;
+                        rectOp.borderRadiusBottomLeft = 0;
+                        rectOp.borderRadiusBottomRight = 0;
+                    }
+                    if (isBottom) {
+                        rectOp.borderRadiusBottomLeft = r;
+                        rectOp.borderRadiusBottomRight = r;
+                        if (!isTop) {
+                            rectOp.borderRadiusTopLeft = 0;
+                            rectOp.borderRadiusTopRight = 0;
+                        }
+                    }
+                }
+
+                ops.push(rectOp);
 
                 cumY = segY;
             });

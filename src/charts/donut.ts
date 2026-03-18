@@ -41,6 +41,11 @@ export interface RectOp {
     fill: string;
     name: string;
     cornerRadius?: number;
+    /** Per-corner radii (override cornerRadius when set) */
+    borderRadiusTopLeft?: number;
+    borderRadiusTopRight?: number;
+    borderRadiusBottomLeft?: number;
+    borderRadiusBottomRight?: number;
     strokeColor?: string;
     strokeWidth?: number;
     group?: string;

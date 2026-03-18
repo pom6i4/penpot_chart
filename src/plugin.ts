@@ -276,6 +276,11 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
                         shape.resize(op.width, op.height);
                         shape.fills = [{ fillColor: op.fill, fillOpacity: 1 }];
                         if (op.cornerRadius != null) shape.borderRadius = op.cornerRadius;
+                        // Per-corner radii override uniform borderRadius
+                        if (op.borderRadiusTopLeft != null) shape.borderRadiusTopLeft = op.borderRadiusTopLeft;
+                        if (op.borderRadiusTopRight != null) shape.borderRadiusTopRight = op.borderRadiusTopRight;
+                        if (op.borderRadiusBottomLeft != null) shape.borderRadiusBottomLeft = op.borderRadiusBottomLeft;
+                        if (op.borderRadiusBottomRight != null) shape.borderRadiusBottomRight = op.borderRadiusBottomRight;
                         // Apply stroke if specified
                         if (op.strokeColor && op.strokeWidth && op.strokeWidth > 0) {
                             try {
