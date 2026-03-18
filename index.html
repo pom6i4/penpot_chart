@@ -168,6 +168,9 @@
           <label class="field-label">Corner Radius <span id="val-barcorner" class="slider-val">5%</span></label>
           <input id="opt-barcorner" type="range" min="0" max="100" value="5" class="slider" />
         </div>
+        <label class="toggle">
+          <input type="checkbox" id="opt-horizontal" /><span>Horizontal</span>
+        </label>
       </div>
     </details>
 
@@ -185,6 +188,15 @@
         <label class="toggle">
           <input type="checkbox" id="opt-smooth-line" /><span>Smooth Curve</span>
         </label>
+        <div class="field">
+          <label class="field-label">Stepped</label>
+          <select id="opt-stepped-line" class="field-select field-select-sm">
+            <option value="off">Off</option>
+            <option value="before">Before</option>
+            <option value="after">After</option>
+            <option value="middle">Middle</option>
+          </select>
+        </div>
       </div>
     </details>
 

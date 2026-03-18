@@ -613,6 +613,14 @@ function populateUIFromSpec(spec: ChartSpec) {
     if (smoothLine) smoothLine.checked = spec.curveSmooth ?? false;
     if (smoothArea) smoothArea.checked = spec.curveSmooth ?? false;
 
+    // Stepped line
+    const steppedSel = document.getElementById("opt-stepped-line") as HTMLSelectElement;
+    if (steppedSel) steppedSel.value = spec.steppedLine ?? "off";
+
+    // Horizontal bar
+    const horizontalCb = document.getElementById("opt-horizontal") as HTMLInputElement;
+    if (horizontalCb) horizontalCb.checked = spec.horizontalBar ?? false;
+
     // Grid settings
     const gridLinesSlider = $("opt-gridlines") as HTMLInputElement;
     gridLinesSlider.value = String(spec.gridLines ?? 10);
@@ -701,7 +709,9 @@ function generate() {
         pointSize: Number((document.getElementById(`opt-pointsize-${currentType}`) as HTMLInputElement)?.value ?? 4),
         fillOpacity: Number((document.getElementById(`opt-fillopacity-${currentType}`) as HTMLInputElement)?.value ?? 25),
         curveSmooth: (document.getElementById(`opt-smooth-${currentType}`) as HTMLInputElement)?.checked ?? false,
+        steppedLine: ((document.getElementById("opt-stepped-line") as HTMLSelectElement)?.value || "off") as "off" | "before" | "after" | "middle",
         gridLevels: Number(($("opt-gridlevels") as HTMLInputElement).value) || 3,
+        horizontalBar: (document.getElementById("opt-horizontal") as HTMLInputElement)?.checked ?? false,
         strokeColor: ($("opt-strokecolor") as HTMLInputElement).value || "#000000",
         strokeWidth: Number(($("opt-strokewidth") as HTMLInputElement).value) || 0,
         fontSize: Number(($("opt-fontsize") as HTMLInputElement).value) || 12,

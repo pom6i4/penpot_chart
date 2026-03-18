@@ -40,7 +40,10 @@ export interface ChartSpec {
     pointSize: number;        // data point dot radius (0–128, 0=hidden)
     fillOpacity: number;      // area/radar fill opacity (0–100%)
     curveSmooth: boolean;     // smooth curves for line/area
+    steppedLine: "off" | "before" | "after" | "middle";  // stepped line mode (#36)
     gridLevels: number;       // radar grid rings (2–8)
+    // Bar horizontal
+    horizontalBar: boolean;   // horizontal bar mode (#35)
     // Stroke (all chart types)
     strokeColor: string;      // stroke/outline color (hex)
     strokeWidth: number;      // stroke/outline width (0–10, 0=no stroke)

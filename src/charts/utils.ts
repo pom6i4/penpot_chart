@@ -185,6 +185,33 @@ export function polylinePath(points: { x: number; y: number }[]): string {
 }
 
 /**
+ * SVG stepped path from points.
+ * mode: "before" = step goes to new Y first, then X (step-before)
+ *       "after"  = step goes to new X first, then Y (step-after)
+ *       "middle" = step at midpoint between X values
+ */
+export function steppedPath(points: { x: number; y: number }[], mode: "before" | "after" | "middle"): string {
+    if (points.length === 0) return "";
+    let d = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 1; i < points.length; i++) {
+        const prev = points[i - 1];
+        const curr = points[i];
+        if (mode === "before") {
+            // Step up/down first, then move right
+            d += ` L ${prev.x} ${curr.y} L ${curr.x} ${curr.y}`;
+        } else if (mode === "after") {
+            // Move right first, then step up/down
+            d += ` L ${curr.x} ${prev.y} L ${curr.x} ${curr.y}`;
+        } else {
+            // Middle: step at midpoint
+            const midX = (prev.x + curr.x) / 2;
+            d += ` L ${midX} ${prev.y} L ${midX} ${curr.y} L ${curr.x} ${curr.y}`;
+        }
+    }
+    return d;
+}
+
+/**
  * Monotone cubic interpolation (Fritsch–Carlson method).
  * Guarantees no overshoot — the curve stays within the Y-range of adjacent points.
  * This is the same algorithm used by D3.js curveMonotoneX.

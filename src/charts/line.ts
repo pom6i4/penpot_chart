@@ -1,7 +1,7 @@
 import type { ChartSpec } from "../types";
 import type { ChartOp } from "./donut";
 import { getColor } from "../data/palettes";
-import { scale, polylinePath, smoothPath, wrapSVG } from "./utils";
+import { scale, polylinePath, smoothPath, steppedPath, wrapSVG } from "./utils";
 
 /**
  * Build a line chart as Penpot operations.
@@ -87,8 +87,14 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
         y: chartY + chartH - scale(dp.value, minVal, maxVal, 0, chartH),
     }));
 
-    // Line as SVG path — smooth or linear
-    const pathD = spec.curveSmooth ? smoothPath(points) : polylinePath(points);
+    // Line as SVG path — stepped, smooth, or linear
+    const stepped = spec.steppedLine ?? "off";
+    let pathD: string;
+    if (stepped !== "off") {
+        pathD = steppedPath(points, stepped);
+    } else {
+        pathD = spec.curveSmooth ? smoothPath(points) : polylinePath(points);
+    }
     const lineW = spec.lineWidth ?? 2.5;
 
     // Build optional outline stroke for the line

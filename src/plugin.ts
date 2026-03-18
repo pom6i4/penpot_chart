@@ -8,7 +8,7 @@
 import type { PluginMessage } from "./types";
 import type { ChartOp } from "./charts/donut";
 import { buildDonutChart } from "./charts/donut";
-import { buildBarChart } from "./charts/bar";
+import { buildBarChart, buildHorizontalBarChart } from "./charts/bar";
 import { buildLineChart } from "./charts/line";
 import { buildAreaChart } from "./charts/area";
 import { buildRadarChart } from "./charts/radar";
@@ -74,7 +74,7 @@ penpot.on("selectionchange", () => {
 function buildFromSpec(spec: ChartSpec): ChartOp[] {
     switch (spec.type) {
         case "donut": return buildDonutChart(spec);
-        case "bar": return buildBarChart(spec);
+        case "bar": return spec.horizontalBar ? buildHorizontalBarChart(spec) : buildBarChart(spec);
         case "line": return buildLineChart(spec);
         case "area": return buildAreaChart(spec);
         case "radar": return buildRadarChart(spec);
