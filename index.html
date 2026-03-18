@@ -111,45 +111,6 @@
         rows="4"></textarea>
       <button id="btn-parse" class="btn btn-sm btn-parse" style="display:none">Parse</button>
     </section>
-
-    <!-- ─── Color ─────────────────────────────────── -->
-    <details class="accordion">
-      <summary class="accordion-header">Color</summary>
-      <div class="accordion-body">
-        <div class="field">
-          <label class="field-label">Palette</label>
-          <div class="palette-header">
-            <select id="palette-select" class="field-select palette-select"></select>
-            <button id="btn-delete-palette" class="btn-icon" title="Delete preset">🗑</button>
-          </div>
-          <div id="palette-preview" class="palette-preview"></div>
-          <div id="palette-save-row" class="palette-save-row" style="display:none">
-            <input id="preset-name" class="field-input" type="text" placeholder="Preset name…" />
-            <button id="btn-save-palette" class="btn btn-sm">Save</button>
-          </div>
-        </div>
-      </div>
-    </details>
-
-    <!-- ─── Display ──────────────────────────────── -->
-    <details class="accordion">
-      <summary class="accordion-header">Display</summary>
-      <div class="accordion-body">
-        <div class="field">
-          <label class="field-label">Title</label>
-          <input id="chart-title" class="field-input" type="text" placeholder="Chart title (optional)" />
-        </div>
-        <div class="toggles">
-          <label class="toggle"><input type="checkbox" id="opt-labels" checked /><span>Labels</span></label>
-          <label class="toggle"><input type="checkbox" id="opt-values" checked /><span>Values</span></label>
-          <label class="toggle"><input type="checkbox" id="opt-legend" checked /><span>Legend</span></label>
-          <label class="toggle display-toggle" data-charts="bar,line,area,radar,mixed,scatter"><input type="checkbox" id="opt-grid" checked /><span>Grid</span></label>
-          <label class="toggle display-toggle" data-charts="donut"><input type="checkbox" id="opt-centertotal" checked /><span>Center Total</span></label>
-          <label class="toggle display-toggle" data-charts="bar,line,area,radar,mixed,scatter"><input type="checkbox" id="opt-gridvalues" checked /><span>Grid Values</span></label>
-        </div>
-      </div>
-    </details>
-
     <!-- ─── Shape (per chart type) ───────────────── -->
     <details class="accordion design-ctrl" data-charts="donut">
       <summary class="accordion-header">Donut</summary>
@@ -310,6 +271,61 @@
       </div>
     </details>
 
+    <!-- ─── Display ──────────────────────────────── -->
+    <details class="accordion">
+      <summary class="accordion-header">Display</summary>
+      <div class="accordion-body">
+        <div class="field">
+          <label class="field-label">Title</label>
+          <input id="chart-title" class="field-input" type="text" placeholder="Chart title (optional)" />
+        </div>
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" id="opt-labels" checked /><span>Labels</span></label>
+          <label class="toggle"><input type="checkbox" id="opt-values" checked /><span>Values</span></label>
+          <label class="toggle"><input type="checkbox" id="opt-legend" checked /><span>Legend</span></label>
+          <label class="toggle display-toggle" data-charts="bar,line,area,radar,mixed,scatter"><input type="checkbox" id="opt-grid" checked /><span>Grid</span></label>
+          <label class="toggle display-toggle" data-charts="donut"><input type="checkbox" id="opt-centertotal" checked /><span>Center Total</span></label>
+          <label class="toggle display-toggle" data-charts="bar,line,area,radar,mixed,scatter"><input type="checkbox" id="opt-gridvalues" checked /><span>Grid Values</span></label>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── Color ─────────────────────────────────── -->
+    <details class="accordion">
+      <summary class="accordion-header">Color</summary>
+      <div class="accordion-body">
+        <div class="field">
+          <label class="field-label">Palette</label>
+          <div class="palette-header">
+            <select id="palette-select" class="field-select palette-select"></select>
+            <button id="btn-delete-palette" class="btn-icon" title="Delete preset">🗑</button>
+          </div>
+          <div id="palette-preview" class="palette-preview"></div>
+          <div id="palette-save-row" class="palette-save-row" style="display:none">
+            <input id="preset-name" class="field-input" type="text" placeholder="Preset name…" />
+            <button id="btn-save-palette" class="btn btn-sm">Save</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- ─── Stroke ───────────────────────────────── -->
+    <details class="accordion design-ctrl" data-charts="bar,line,area,mixed">
+      <summary class="accordion-header">Stroke</summary>
+      <div class="accordion-body">
+        <div class="design-row">
+          <div class="design-col">
+            <label class="field-label">Width <span id="val-strokewidth" class="slider-val">0px</span></label>
+            <input id="opt-strokewidth" type="range" min="0" max="10" value="0" step="0.5" class="slider" />
+          </div>
+          <div class="design-col design-col-narrow">
+            <label class="field-label">Color</label>
+            <input id="opt-strokecolor" type="color" value="#000000" class="field-input field-input-sm" style="padding:1px;height:28px;cursor:pointer" />
+          </div>
+        </div>
+      </div>
+    </details>
+
     <!-- ─── Grid ─────────────────────────────────── -->
     <details class="accordion design-ctrl" data-charts="bar,line,area,radar,mixed,scatter">
       <summary class="accordion-header">Grid</summary>
@@ -328,23 +344,6 @@
           </label>
           <input id="opt-vgridlines" type="range" min="1" max="20" value="5" class="slider" style="flex:2" />
           <input id="opt-gridcolor" type="color" value="#888888" class="field-input field-input-sm" style="padding:1px;width:32px;height:28px;cursor:pointer;flex-shrink:0" />
-        </div>
-      </div>
-    </details>
-
-    <!-- ─── Stroke ───────────────────────────────── -->
-    <details class="accordion design-ctrl" data-charts="bar,line,area,mixed,scatter">
-      <summary class="accordion-header">Stroke</summary>
-      <div class="accordion-body">
-        <div class="design-row">
-          <div class="design-col">
-            <label class="field-label">Width <span id="val-strokewidth" class="slider-val">0px</span></label>
-            <input id="opt-strokewidth" type="range" min="0" max="10" value="0" step="0.5" class="slider" />
-          </div>
-          <div class="design-col design-col-narrow">
-            <label class="field-label">Color</label>
-            <input id="opt-strokecolor" type="color" value="#000000" class="field-input field-input-sm" style="padding:1px;height:28px;cursor:pointer" />
-          </div>
         </div>
       </div>
     </details>
