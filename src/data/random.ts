@@ -2,14 +2,14 @@ import type { DataPoint, ChartType } from "../types";
 
 const LABELS_GENERAL = ["Alpha", "Beta", "Gamma", "Delta", "Epsilon", "Zeta", "Eta", "Theta", "Iota", "Kappa"];
 const LABELS_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const SERIES_NAMES = ["Series A", "Series B", "Series C"];
+const SERIES_NAMES = ["Series A", "Series B", "Series C", "Series D", "Series E", "Series F", "Series G", "Series H", "Series I", "Series J"];
 
 export interface RandomDataResult {
     data: DataPoint[];
     seriesNames?: string[];
 }
 
-export function generateRandomData(type: ChartType, count?: number, multiSeries?: boolean): RandomDataResult {
+export function generateRandomData(type: ChartType, count?: number, multiSeries?: boolean, seriesCount?: number): RandomDataResult {
     const n = count ?? (type === "radar" ? 6 : type === "donut" ? 5 : 7);
 
     if (type === "line" || type === "area") {
@@ -47,10 +47,10 @@ export function generateRandomData(type: ChartType, count?: number, multiSeries?
 
     if (multiSeries) {
         // Multi-series for stacked/grouped bar
-        const seriesCount = 3;
-        const seriesNames = SERIES_NAMES.slice(0, seriesCount);
+        const sc = seriesCount ?? 3;
+        const names = SERIES_NAMES.slice(0, sc);
         const data = labels.map((label) => {
-            const values = Array.from({ length: seriesCount }, () =>
+            const values = Array.from({ length: sc }, () =>
                 Math.round(10 + Math.random() * 50)
             );
             return {
@@ -59,7 +59,7 @@ export function generateRandomData(type: ChartType, count?: number, multiSeries?
                 values,
             };
         });
-        return { data, seriesNames };
+        return { data, seriesNames: names };
     }
 
     const data = labels.map((label) => ({

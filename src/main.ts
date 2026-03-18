@@ -112,11 +112,22 @@ function init() {
     $("btn-random").addEventListener("click", () => {
         const barMode = ($("opt-barmode") as HTMLSelectElement)?.value || "single";
         const multiSeries = currentType === "bar" && barMode !== "single";
-        const result = generateRandomData(currentType, undefined, multiSeries);
+        const sc = Number((document.getElementById("opt-seriescount") as HTMLSelectElement)?.value) || 3;
+        const result = generateRandomData(currentType, undefined, multiSeries, sc);
         currentData = result.data;
         currentSeriesNames = result.seriesNames ?? [];
         renderDataTable();
     });
+
+    // Show/hide series count when bar mode changes
+    const barModeEl = document.getElementById("opt-barmode");
+    if (barModeEl) {
+        barModeEl.addEventListener("change", () => {
+            const mode = (barModeEl as HTMLSelectElement).value;
+            const scField = document.getElementById("series-count-field");
+            if (scField) scField.style.display = mode !== "single" ? "" : "none";
+        });
+    }
 
     $("btn-paste").addEventListener("click", () => {
         const area = $("paste-area") as HTMLTextAreaElement;
@@ -573,6 +584,14 @@ function populateUIFromSpec(spec: ChartSpec) {
     // Design sliders — bar
     const barModeSel = $("opt-barmode") as HTMLSelectElement;
     if (barModeSel) barModeSel.value = spec.barMode ?? "single";
+
+    // Show/hide series count based on mode
+    const scField = document.getElementById("series-count-field");
+    if (scField) scField.style.display = (spec.barMode && spec.barMode !== "single") ? "" : "none";
+
+    // Set series count from data
+    const scSel = document.getElementById("opt-seriescount") as HTMLSelectElement;
+    if (scSel && spec.seriesNames?.length) scSel.value = String(spec.seriesNames.length);
 
 
     const barWidthSlider = $("opt-barwidth") as HTMLInputElement;
