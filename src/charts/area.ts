@@ -228,11 +228,15 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
 
     primaryPoints.forEach((pt, i) => {
         if (showValues) {
+            // Alternate above/below to reduce overlap
+            const prevPt = i > 0 ? primaryPoints[i - 1] : null;
+            const tooClose = prevPt && Math.abs(pt.x - prevPt.x) < 36 && Math.abs(pt.y - prevPt.y) < 20;
+            const above = !tooClose || i % 2 === 0;
             ops.push({
                 kind: "create_text",
                 text: String(isMulti ? (data[i].values?.[0] ?? 0) : data[i].value),
                 x: pt.x - 18,
-                y: pt.y - 20,
+                y: above ? pt.y - 20 : pt.y + 10,
                 width: 36,
                 height: 14,
                 fontSize: 10,
@@ -243,14 +247,16 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
             });
         }
         if (showLabels) {
+            const spacing = data.length > 1 ? chartW / (data.length - 1) : chartW;
+            const labelW = Math.max(24, Math.min(48, spacing));
             ops.push({
                 kind: "create_text",
                 text: data[i].label,
-                x: pt.x - 24,
+                x: pt.x - labelW / 2,
                 y: chartY + chartH + 6,
-                width: 48,
+                width: labelW,
                 height: 20,
-                fontSize: 10,
+                fontSize: Math.min(10, spacing > 30 ? 10 : 8),
                 color: "#777777",
                 align: "center",
                 name: `Label: ${data[i].label}`,

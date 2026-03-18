@@ -327,16 +327,17 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     name: `Bar: ${dp.label} / ${seriesNames[serIdx] || `S${serIdx + 1}`}`,
                 });
 
-                // Individual value on top
+                // Individual value on top (or below for negatives)
                 if (showValues) {
+                    const labelYval = val >= 0 ? barTop - 16 : barTop + barH + 2;
                     ops.push({
                         kind: "create_text",
                         text: String(val),
-                        x: subBarX,
-                        y: barY - 16,
-                        width: subBarWidth,
+                        x: subBarX - 2,
+                        y: labelYval,
+                        width: subBarWidth + 4,
                         height: 14,
-                        fontSize: 9,
+                        fontSize: Math.min(9, subBarWidth > 20 ? 9 : 7),
                         fontWeight: userFontWeight,
                         color: "#555555",
                         align: "center",

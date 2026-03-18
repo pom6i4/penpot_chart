@@ -123,6 +123,24 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
             strokeWidth: strokeW > 0 ? strokeW : undefined,
             name: `Bar: ${dp.label}`,
         });
+
+        // Bar value label
+        if (showValues) {
+            const labelY = val >= 0 ? barTop - 16 : barTop + barH + 2;
+            ops.push({
+                kind: "create_text",
+                text: String(val),
+                x: barX,
+                y: labelY,
+                width: fullBarW,
+                height: 14,
+                fontSize: 10,
+                fontWeight: userFontWeight,
+                color: "#555555",
+                align: "center",
+                name: `Value: ${dp.label}`,
+            });
+        }
     });
 
     // ─── Series 1+: Lines ────────────────────────
@@ -174,20 +192,44 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
                 });
             });
         }
+
+        // Line values (only first line series to avoid clutter)
+        if (showValues && s === 1) {
+            points.forEach((pt, i) => {
+                const prevPt = i > 0 ? points[i - 1] : null;
+                const tooClose = prevPt && Math.abs(pt.x - prevPt.x) < 36 && Math.abs(pt.y - prevPt.y) < 20;
+                const above = !tooClose || i % 2 === 0;
+                ops.push({
+                    kind: "create_text",
+                    text: String(data[i].values?.[s] ?? 0),
+                    x: pt.x - 18,
+                    y: above ? pt.y - 20 : pt.y + 10,
+                    width: 36,
+                    height: 14,
+                    fontSize: 10,
+                    fontWeight: userFontWeight,
+                    color: getColor(palette, s),
+                    align: "center",
+                    name: `Value: ${data[i].label} / ${sName}`,
+                });
+            });
+        }
     }
 
     // ─── Labels ────────────────────────
     if (showLabels) {
+        const labelW = Math.max(24, fullBarW + 8);
+        const labelFontSize = Math.min(10, fullBarW > 30 ? 10 : 8);
         data.forEach((dp, i) => {
             const barX = chartX + gapPerSlot + i * (slotW + gapPerSlot) + barInset;
             ops.push({
                 kind: "create_text",
                 text: dp.label,
-                x: barX - 4,
+                x: barX + fullBarW / 2 - labelW / 2,
                 y: chartY + chartH + 6,
-                width: fullBarW + 8,
+                width: labelW,
                 height: 20,
-                fontSize: 10,
+                fontSize: labelFontSize,
                 color: "#777777",
                 align: "center",
                 name: `Label: ${dp.label}`,

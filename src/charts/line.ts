@@ -171,11 +171,15 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
         // Values (only for first series in multi to avoid clutter)
         if (showValues && s === 0) {
             points.forEach((pt, i) => {
+                // Alternate above/below to reduce overlap
+                const prevPt = i > 0 ? points[i - 1] : null;
+                const tooClose = prevPt && Math.abs(pt.x - prevPt.x) < 36 && Math.abs(pt.y - prevPt.y) < 20;
+                const above = !tooClose || i % 2 === 0;
                 ops.push({
                     kind: "create_text",
                     text: String(isMulti ? (data[i].values?.[s] ?? 0) : data[i].value),
                     x: pt.x - 18,
-                    y: pt.y - 20,
+                    y: above ? pt.y - 20 : pt.y + 10,
                     width: 36,
                     height: 14,
                     fontSize: 10,
@@ -190,16 +194,18 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
 
     // Labels (once, not per series)
     if (showLabels) {
+        const spacing = data.length > 1 ? chartW / (data.length - 1) : chartW;
+        const labelW = Math.max(24, Math.min(48, spacing));
         data.forEach((dp, i) => {
             const x = chartX + (i / (data.length - 1)) * chartW;
             ops.push({
                 kind: "create_text",
                 text: dp.label,
-                x: x - 24,
+                x: x - labelW / 2,
                 y: chartY + chartH + 6,
-                width: 48,
+                width: labelW,
                 height: 20,
-                fontSize: 10,
+                fontSize: Math.min(10, spacing > 30 ? 10 : 8),
                 color: "#777777",
                 align: "center",
                 name: `Label: ${dp.label}`,
