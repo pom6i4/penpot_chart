@@ -195,11 +195,14 @@ body {
 
 .chart-types {
   display: flex;
+  flex-wrap: wrap;
   gap: 3px;
 }
 
 .chart-type-btn {
-  flex: 1;
+  flex: 1 1 calc(25% - 3px);
+  min-width: 0;
+  max-width: calc(25% - 3px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -213,7 +216,6 @@ body {
   transition: all 0.15s ease;
   font-size: 8px;
   font-family: var(--font);
-  min-width: 0;
 }
 
 .chart-type-btn:hover {
