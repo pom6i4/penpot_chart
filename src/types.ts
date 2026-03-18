@@ -34,6 +34,7 @@ export interface ChartSpec {
     barCornerRadius: number;  // bar corner radius in px (0–999)
     barWidthPercent: number;  // bar width as % of available slot (10–100)
     barMode: "single" | "stacked" | "grouped";  // bar chart sub-type
+    floatingBar: boolean;                        // floating/range bar mode (#43)
     seriesNames: string[];    // column headers for multi-series
     // Line/Area/Radar shared
     lineWidth: number;        // stroke width (1–128)

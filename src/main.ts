@@ -113,10 +113,21 @@ function init() {
         const barMode = ($("opt-barmode") as HTMLSelectElement)?.value || "single";
         const isBarMulti = currentType === "bar" && barMode !== "single";
         const sc = Number((document.getElementById("opt-seriescount") as HTMLSelectElement)?.value) || 3;
+        const isFloating = currentType === "bar" && (document.getElementById("opt-floating-bar") as HTMLInputElement)?.checked;
         // line/area + radar can use multi-series when series count is available
         const isLineAreaMulti = (currentType === "line" || currentType === "area" || currentType === "radar" || currentType === "mixed") && sc > 1
             && document.getElementById("btn-add-series")?.style.display !== "none";
         const result = generateRandomData(currentType, undefined, isBarMulti || isLineAreaMulti, sc);
+        
+        // If floating mode, convert data to [low, high] pairs
+        if (isFloating) {
+            result.data = result.data.map(dp => {
+                const low = Math.round(Math.random() * 30);
+                const high = low + Math.round(10 + Math.random() * 50);
+                return { ...dp, value: high, values: [low, high] };
+            });
+        }
+        
         currentData = result.data;
         currentSeriesNames = result.seriesNames ?? [];
         renderDataTable();
@@ -698,6 +709,10 @@ function populateUIFromSpec(spec: ChartSpec) {
     const horizontalCb = document.getElementById("opt-horizontal") as HTMLInputElement;
     if (horizontalCb) horizontalCb.checked = spec.horizontalBar ?? false;
 
+    // Floating bar (#43)
+    const floatingCb = document.getElementById("opt-floating-bar") as HTMLInputElement;
+    if (floatingCb) floatingCb.checked = spec.floatingBar ?? false;
+
     // Grid settings
     const gridLinesSlider = $("opt-gridlines") as HTMLInputElement;
     gridLinesSlider.value = String(spec.gridLines ?? 10);
@@ -792,6 +807,7 @@ function generate() {
         steppedLine: ((document.getElementById("opt-stepped-line") as HTMLSelectElement)?.value || "off") as "off" | "before" | "after" | "middle",
         gridLevels: Number(($("opt-gridlevels") as HTMLInputElement).value) || 3,
         horizontalBar: (document.getElementById("opt-horizontal") as HTMLInputElement)?.checked ?? false,
+        floatingBar: (document.getElementById("opt-floating-bar") as HTMLInputElement)?.checked ?? false,
         strokeColor: ($("opt-strokecolor") as HTMLInputElement).value || "#000000",
         strokeWidth: Number(($("opt-strokewidth") as HTMLInputElement).value) || 0,
         fontSize: Number(($("opt-fontsize") as HTMLInputElement).value) || 12,

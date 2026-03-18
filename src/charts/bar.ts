@@ -126,7 +126,83 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
 
     // ─── Render bars based on mode ─────────────────────────────
 
-    if (barMode === "stacked" && seriesCount > 1) {
+    if (spec.floatingBar && data[0]?.values?.length === 2) {
+        // FLOATING: each bar spans from values[0] (low) to values[1] (high)
+        const allVals = data.flatMap(dp => dp.values ?? [dp.value]);
+        const fMax = Math.max(...allVals);
+        const fMin = Math.min(0, ...allVals);
+
+        data.forEach((dp, i) => {
+            const [low, high] = dp.values ?? [0, dp.value];
+            const color = dp.color || getColor(palette, i);
+            const barX = chartX + gapPerSlot + i * (slotWidth + gapPerSlot) + barInsetX;
+            const topY = chartY + chartH - scale(high, fMin, fMax, 0, chartH);
+            const botY = chartY + chartH - scale(low, fMin, fMax, 0, chartH);
+            const barH = Math.max(1, botY - topY);
+
+            const barCornerPct = spec.barCornerRadius ?? 5;
+            const maxBarCorner = Math.min(fullBarWidth, barH) / 2;
+            const barCorner = Math.round(maxBarCorner * (barCornerPct / 100));
+
+            ops.push({
+                kind: "create_rect",
+                x: barX,
+                y: topY,
+                width: fullBarWidth,
+                height: barH,
+                fill: color,
+                cornerRadius: barCorner,
+                strokeColor: strokeW > 0 ? strokeCol : undefined,
+                strokeWidth: strokeW > 0 ? strokeW : undefined,
+                name: `Bar: ${dp.label}`,
+            });
+
+            if (showValues) {
+                ops.push({
+                    kind: "create_text",
+                    text: `${high}`,
+                    x: barX,
+                    y: topY - 16,
+                    width: fullBarWidth,
+                    height: 14,
+                    fontSize: 10,
+                    fontWeight: userFontWeight,
+                    color: "#555555",
+                    align: "center",
+                    name: `High: ${dp.label}`,
+                });
+                ops.push({
+                    kind: "create_text",
+                    text: `${low}`,
+                    x: barX,
+                    y: botY + 2,
+                    width: fullBarWidth,
+                    height: 14,
+                    fontSize: 10,
+                    fontWeight: userFontWeight,
+                    color: "#999999",
+                    align: "center",
+                    name: `Low: ${dp.label}`,
+                });
+            }
+
+            if (showLabels) {
+                ops.push({
+                    kind: "create_text",
+                    text: dp.label,
+                    x: barX - 4,
+                    y: chartY + chartH + 6,
+                    width: fullBarWidth + 8,
+                    height: 20,
+                    fontSize: 10,
+                    color: "#777777",
+                    align: "center",
+                    name: `Label: ${dp.label}`,
+                });
+            }
+        });
+
+    } else if (barMode === "stacked" && seriesCount > 1) {
         // STACKED: multiple series stacked within each category
         data.forEach((dp, catIdx) => {
             const values = dp.values ?? [dp.value];

@@ -129,34 +129,67 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
         name: "Radar",
     });
 
-    // Axis labels
+    // Axis labels — angle-aware positioning
     if (showLabels) {
         data.forEach((dp, i) => {
-            const angle = (360 / data.length) * i - 90;
-            const pos = polarToCartesian(cx, cy, outerR + 16, angle + 90);
+            const angleDeg = (360 / data.length) * i - 90;
+            const angleRad = (angleDeg + 90) * Math.PI / 180;
+            const labelR = outerR + 20;
+            const pos = polarToCartesian(cx, cy, labelR, angleDeg + 90);
+
+            // Determine alignment based on angle quadrant
+            const normAngle = ((angleDeg + 90) % 360 + 360) % 360;
+            let align: "left" | "center" | "right" = "center";
+            let labelX = pos.x - 30;
+            let labelY = pos.y - 7;
+            const labelW = 60;
+
+            if (normAngle > 30 && normAngle < 150) {
+                // Right side
+                align = "left";
+                labelX = pos.x + 4;
+            } else if (normAngle > 210 && normAngle < 330) {
+                // Left side
+                align = "right";
+                labelX = pos.x - labelW - 4;
+            } else if (normAngle <= 30 || normAngle >= 330) {
+                // Top
+                labelY = pos.y - 16;
+            } else {
+                // Bottom
+                labelY = pos.y + 4;
+            }
+
             ops.push({
                 kind: "create_text",
                 text: dp.label,
-                x: pos.x - 30,
-                y: pos.y - 7,
-                width: 60,
+                x: labelX,
+                y: labelY,
+                width: labelW,
                 height: 14,
                 fontSize: 10,
                 color: "#666666",
-                align: "center",
+                align,
                 name: `Axis: ${dp.label}`,
             });
         });
     }
 
-    // Value labels (first series only to avoid clutter)
+    // Value labels — positioned toward center from data point
     if (showValues && allDotsArrays.length > 0) {
         allDotsArrays[0].forEach((pt, i) => {
+            const angleDeg = (360 / data.length) * i - 90;
+            // Offset toward center (inward from the data point)
+            const inwardR = 16;
+            const angleRad = (angleDeg + 90) * Math.PI / 180;
+            const offsetX = -Math.sin(angleRad) * inwardR;
+            const offsetY = Math.cos(angleRad) * inwardR;
+
             ops.push({
                 kind: "create_text",
                 text: String(isMulti ? (data[i].values?.[0] ?? 0) : data[i].value),
-                x: pt.x - 14,
-                y: pt.y - 18,
+                x: pt.x + offsetX - 14,
+                y: pt.y + offsetY - 7,
                 width: 28,
                 height: 14,
                 fontSize: 10,
