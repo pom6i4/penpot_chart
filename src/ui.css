@@ -195,27 +195,32 @@ body {
 
 .chart-types {
   display: flex;
-  flex-wrap: wrap;
   gap: 3px;
 }
 
 .chart-type-btn {
-  flex: 1 1 calc(25% - 3px);
+  flex: 1 1 0;
   min-width: 0;
-  max-width: calc(25% - 3px);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 6px 2px;
+  padding: 6px 1px;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--text-dim);
   cursor: pointer;
   transition: all 0.15s ease;
-  font-size: 8px;
+  font-size: 7px;
   font-family: var(--font);
+  overflow: hidden;
+}
+
+.chart-type-btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .chart-type-btn:hover {

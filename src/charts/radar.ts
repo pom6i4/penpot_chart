@@ -60,7 +60,7 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
 
     // Grid rings
     const gridLevels = spec.gridLevels ?? 3;
-    const gridColor = spec.gridColor || "#EEEEEE";
+    const gridColor = spec.gridColor || "#888888";
     const gridPaths: string[] = [];
     for (let g = 1; g <= gridLevels; g++) {
         const r = (outerR * g) / gridLevels;

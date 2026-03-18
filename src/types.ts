@@ -24,7 +24,7 @@ export interface ChartSpec {
     showGridValues: boolean;   // show Y-axis value labels on grid
     showHorizontalGrid: boolean; // show horizontal grid lines
     showVerticalGrid: boolean;   // show vertical grid lines
-    gridColor: string;        // grid line color (hex), default #EEEEEE
+    gridColor: string;        // grid line color (hex), default #888888
     gridLines: number;        // number of horizontal grid lines (2–20), default 5
     verticalGridLines: number; // number of vertical grid lines (2–20), default 5
     // Donut-specific

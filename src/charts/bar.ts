@@ -77,7 +77,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
 
     // Grid lines (including negative axis)
     if (showGrid) {
-        const gridColor = spec.gridColor || "#EEEEEE";
+        const gridColor = spec.gridColor || "#888888";
         const showGridValues = spec.showGridValues ?? true;
         const showH = spec.showHorizontalGrid ?? true;
         const showV = spec.showVerticalGrid ?? false;
@@ -529,7 +529,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
 
     // Grid — vertical lines
     if (showGrid) {
-        const gridColor = spec.gridColor || "#EEEEEE";
+        const gridColor = spec.gridColor || "#888888";
         const showGridValues = spec.showGridValues ?? true;
         const showH = spec.showHorizontalGrid ?? true;
         const showV = spec.showVerticalGrid ?? false;

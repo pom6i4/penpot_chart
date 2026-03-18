@@ -74,7 +74,7 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
 
     // Grid
     if (showGrid) {
-        const gridColor = spec.gridColor || "#EEEEEE";
+        const gridColor = spec.gridColor || "#888888";
         const showGridValues = spec.showGridValues ?? true;
         const showH = spec.showHorizontalGrid ?? true;
         const showV = spec.showVerticalGrid ?? false;

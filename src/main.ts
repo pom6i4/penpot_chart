@@ -724,7 +724,7 @@ function populateUIFromSpec(spec: ChartSpec) {
     vGridSlider.value = String(spec.verticalGridLines ?? 5);
     $("val-vgridlines").textContent = vGridSlider.value;
 
-    ($("opt-gridcolor") as HTMLInputElement).value = spec.gridColor || "#EEEEEE";
+    ($("opt-gridcolor") as HTMLInputElement).value = spec.gridColor || "#888888";
 
     // Stroke
     const strokeWidthSlider = $("opt-strokewidth") as HTMLInputElement;
@@ -792,7 +792,7 @@ function generate() {
         showGridValues: ($("opt-gridvalues") as HTMLInputElement).checked,
         showHorizontalGrid: (document.getElementById("opt-hgrid") as HTMLInputElement)?.checked ?? true,
         showVerticalGrid: (document.getElementById("opt-vgrid") as HTMLInputElement)?.checked ?? false,
-        gridColor: ($("opt-gridcolor") as HTMLInputElement).value || "#EEEEEE",
+        gridColor: ($("opt-gridcolor") as HTMLInputElement).value || "#888888",
         gridLines: Number(($("opt-hgridlines") as HTMLInputElement).value) || 5,
         verticalGridLines: Number(($("opt-vgridlines") as HTMLInputElement).value) || 5,
         donutThickness: Number(($("opt-thickness") as HTMLInputElement).value) || 45,
