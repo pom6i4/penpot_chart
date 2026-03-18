@@ -15,6 +15,7 @@ All notable changes to this project will be documented in this file.
 - **Viewport shifts on chart update** (#24): viewport no longer recenters when updating an existing chart — only centers on new chart generation
 - **Chart group dimensions mismatch** (#23): added transparent bounding rect (`Bounds`) to enforce exact W×H from plugin settings
 - **Undo requires 10-20 Ctrl+Z** (#25): wrapped all chart operations in a single Penpot undo block (`undoBlockBegin/Finish`) — entire chart is now undone with one Ctrl+Z
+- **Selection lost after update**: chart group now stays selected after update — edit mode preserved, "Update Chart" button remains active
 
 ### Changed
 - **Grid Lines minimum = 1** (#31): slider min changed from 2 to 1; when gridLines=1, a single baseline is drawn at zero

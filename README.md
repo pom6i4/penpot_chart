@@ -82,6 +82,8 @@ In Penpot → **Plugin Manager** → paste `http://localhost:4401/manifest.json`
 1. Select a chart group on canvas
 2. Plugin loads its settings automatically
 3. Modify anything → click **Update Chart**
+4. Selection stays — keep editing and updating as needed
+5. To create a **new** chart — click empty canvas to deselect, then Generate
 
 ## Chart Types
 
