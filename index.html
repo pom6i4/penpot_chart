@@ -18,7 +18,6 @@
     <section class="section">
       <div class="section-header-row">
         <label class="section-label">Chart Type</label>
-        <span id="data-count" class="header-badge">0 items</span>
       </div>
       <div class="chart-types">
         <button class="chart-type-btn active" data-type="donut" title="Donut / Pie">
@@ -96,7 +95,8 @@
         <button id="btn-add-series" class="btn btn-sm" style="display:none">+ Series</button>
         <button id="btn-random" class="btn btn-sm">🎲 Random</button>
         <button id="btn-paste" class="btn btn-sm">📋 Paste CSV</button>
-        <select id="opt-seriescount" class="field-select field-select-sm" style="display:none;width:50px;margin-left:auto">
+        <span id="data-count" class="header-badge" style="margin-left:auto">0 items</span>
+        <select id="opt-seriescount" class="field-select field-select-sm" style="display:none;width:50px">
           <option value="2">2</option>
           <option value="3" selected>3</option>
           <option value="4">4</option>
