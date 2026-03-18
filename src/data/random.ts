@@ -13,8 +13,19 @@ export function generateRandomData(type: ChartType, count?: number, multiSeries?
     const n = count ?? (type === "radar" ? 6 : type === "donut" ? 5 : 7);
 
     if (type === "line" || type === "area") {
-        // Time-series-like data with trend
         const labels = LABELS_MONTHS.slice(0, n);
+        if (multiSeries) {
+            const sc = seriesCount ?? 3;
+            const names = SERIES_NAMES.slice(0, sc);
+            const data = labels.map((label) => {
+                const values = Array.from({ length: sc }, () =>
+                    Math.round(10 + Math.random() * 80)
+                );
+                return { label, value: values[0], values };
+            });
+            return { data, seriesNames: names };
+        }
+        // Single series — trending
         let value = 20 + Math.random() * 30;
         const data = labels.map((label) => {
             value += (Math.random() - 0.4) * 15;

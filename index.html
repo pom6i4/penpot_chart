@@ -87,6 +87,17 @@
         <button id="btn-add-series" class="btn btn-sm" style="display:none">+ Series</button>
         <button id="btn-random" class="btn btn-sm">🎲 Random</button>
         <button id="btn-paste" class="btn btn-sm">📋 Paste CSV</button>
+        <select id="opt-seriescount" class="field-select field-select-sm" style="display:none;width:50px;margin-left:auto">
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6">6</option>
+          <option value="7">7</option>
+          <option value="8">8</option>
+          <option value="9">9</option>
+          <option value="10">10</option>
+        </select>
       </div>
       <textarea id="paste-area" class="paste-area" style="display:none" placeholder="Paste CSV or JSON data here…"
         rows="4"></textarea>
@@ -159,20 +170,6 @@
             <option value="single">Single</option>
             <option value="stacked">Stacked</option>
             <option value="grouped">Grouped</option>
-          </select>
-        </div>
-        <div class="field" id="series-count-field" style="display:none">
-          <label class="field-label">Series</label>
-          <select id="opt-seriescount" class="field-select field-select-sm">
-            <option value="2">2</option>
-            <option value="3" selected>3</option>
-            <option value="4">4</option>
-            <option value="5">5</option>
-            <option value="6">6</option>
-            <option value="7">7</option>
-            <option value="8">8</option>
-            <option value="9">9</option>
-            <option value="10">10</option>
           </select>
         </div>
         <div class="slider-field">

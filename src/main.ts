@@ -111,9 +111,12 @@ function init() {
     // Data buttons
     $("btn-random").addEventListener("click", () => {
         const barMode = ($("opt-barmode") as HTMLSelectElement)?.value || "single";
-        const multiSeries = currentType === "bar" && barMode !== "single";
+        const isBarMulti = currentType === "bar" && barMode !== "single";
         const sc = Number((document.getElementById("opt-seriescount") as HTMLSelectElement)?.value) || 3;
-        const result = generateRandomData(currentType, undefined, multiSeries, sc);
+        // line/area + radar can use multi-series when series count is available
+        const isLineAreaMulti = (currentType === "line" || currentType === "area") && sc > 1
+            && document.getElementById("btn-add-series")?.style.display !== "none";
+        const result = generateRandomData(currentType, undefined, isBarMulti || isLineAreaMulti, sc);
         currentData = result.data;
         currentSeriesNames = result.seriesNames ?? [];
         renderDataTable();
@@ -124,10 +127,11 @@ function init() {
     if (barModeEl) {
         barModeEl.addEventListener("change", () => {
             const mode = (barModeEl as HTMLSelectElement).value;
-            const scField = document.getElementById("series-count-field");
-            if (scField) scField.style.display = mode !== "single" ? "" : "none";
+            const show = mode !== "single";
+            const scEl = document.getElementById("opt-seriescount");
+            if (scEl) scEl.style.display = show ? "" : "none";
             const addSeriesBtn = document.getElementById("btn-add-series");
-            if (addSeriesBtn) addSeriesBtn.style.display = mode !== "single" ? "" : "none";
+            if (addSeriesBtn) addSeriesBtn.style.display = show ? "" : "none";
         });
     }
 
@@ -309,6 +313,22 @@ function updateDesignControls(type: ChartType) {
         const visible = charts.split(",").includes(type);
         (el as HTMLElement).style.display = visible ? "" : "none";
     });
+
+    // Show + Series and Series Count for line/area (always), bar (stacked/grouped only)
+    const addSeriesBtn = document.getElementById("btn-add-series");
+    const scEl = document.getElementById("opt-seriescount");
+    if (type === "line" || type === "area") {
+        if (addSeriesBtn) addSeriesBtn.style.display = "";
+        if (scEl) scEl.style.display = "";
+    } else if (type === "bar") {
+        const barMode = ($("opt-barmode") as HTMLSelectElement)?.value || "single";
+        const show = barMode !== "single";
+        if (addSeriesBtn) addSeriesBtn.style.display = show ? "" : "none";
+        if (scEl) scEl.style.display = show ? "" : "none";
+    } else {
+        if (addSeriesBtn) addSeriesBtn.style.display = "none";
+        if (scEl) scEl.style.display = "none";
+    }
 }
 
 function renderDataTable() {
@@ -608,10 +628,10 @@ function populateUIFromSpec(spec: ChartSpec) {
 
     // Show/hide series count and + Series button based on mode
     const isMultiMode = spec.barMode && spec.barMode !== "single";
-    const scField = document.getElementById("series-count-field");
-    if (scField) scField.style.display = isMultiMode ? "" : "none";
-    const addSeriesBtn = document.getElementById("btn-add-series");
-    if (addSeriesBtn) addSeriesBtn.style.display = isMultiMode ? "" : "none";
+    const scEl = document.getElementById("opt-seriescount");
+    if (scEl) scEl.style.display = isMultiMode ? "" : "none";
+    const addSeriesBtn2 = document.getElementById("btn-add-series");
+    if (addSeriesBtn2) addSeriesBtn2.style.display = isMultiMode ? "" : "none";
 
     // Set series count from data
     const scSel = document.getElementById("opt-seriescount") as HTMLSelectElement;
