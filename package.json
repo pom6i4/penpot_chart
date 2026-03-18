@@ -1,7 +1,7 @@
 {
     "name": "penpot-chart",
-    "version": "1.8.0",
-    "description": "Open-source charting plugin for Penpot — create Bar, Donut, Line, Area, and Radar charts from your data",
+    "version": "1.9.0",
+    "description": "Open-source charting plugin for Penpot — create Bar, Donut, Line, Area, Radar, Mixed, and Scatter charts from your data",
     "type": "module",
     "scripts": {
         "build:ui": "vite build",

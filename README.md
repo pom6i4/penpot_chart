@@ -3,25 +3,25 @@
 > Create beautiful, fully editable charts directly on your Penpot canvas.
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-1.8.0-green)
+![Version](https://img.shields.io/badge/version-1.9.0-green)
 ![Penpot](https://img.shields.io/badge/Penpot-plugin-teal)
 
 ## Features
 
-- **5 chart types** — Donut/Pie, Bar, Line, Area, Radar
+- **7 chart types** — Donut/Pie, Bar, Line, Area, Radar, Mixed, Scatter
 - **Native Penpot elements** — charts are real shapes (rectangles, texts, SVG paths), not images
 - **Update in place** — select an existing chart, tweak settings, click Update
-- **Collapsible settings panels** — 9 functional groups (Color, Display, Donut, Bar, Line, Area, Radar, Grid, Stroke, Font), all collapsed by default
+- **Organized settings panels** — 6 accordion groups in logical order: Chart Shape → Display → Color → Stroke → Grid → Font
 - **Per-type design controls** — each chart type has its own accordion with relevant sliders
 - **Up to 10 data segments** — palettes, labels, and random generators all support 10 segments
-- **Stroke settings** — configurable stroke color and width for all chart elements
+- **Independent H/V grid** — separate horizontal and vertical grid toggles with individual line counts and shared color picker
+- **Stroke settings** — configurable stroke color and width for Bar, Line, Area, Mixed
 - **Corner radius as %** — percentage-based rounding (0–100% of max possible)
 - **Smooth curves** — monotone cubic interpolation (Fritsch–Carlson), no overshooting
-- **Grid customization** — configurable grid line count (2–20) and color for Bar/Line/Area/Radar
-- **Flexible data input** — manual editing, random data, CSV / JSON paste
+- **Flexible data input** — manual editing, random data, CSV / JSON paste with auto-parse on paste
 - **Custom palettes** — pick any color with a color picker, save presets
 - **8 built-in palettes** — Default, Pastel, Vivid, Ocean, Sunset, Monochrome, Corporate, Neon
-- **Any Penpot font** — including custom uploaded fonts, with weight selector
+- **6 font families** — Source Sans Pro, Inter, Roboto, Open Sans, Noto Sans, Montserrat
 - **Light / Dark theme** — follows Penpot theme in real time
 - **Zero runtime dependencies**
 
@@ -71,11 +71,11 @@ In Penpot → **Plugin Manager** → paste `http://localhost:4401/manifest.json`
 ## Quick Start
 
 1. Open the plugin from Penpot's Plugin Manager
-2. Pick a chart type (Donut, Bar, Line, Area, Radar)
-3. Enter data manually, click **Random** for sample data, or paste CSV/JSON
+2. Pick a chart type (Donut, Bar, Line, Area, Radar, Mixed, Scatter)
+3. Enter data manually, click **Random** for sample data, or paste CSV/JSON (auto-parsed on paste)
 4. Customize palette, toggle labels/values/legend/grid
 5. Adjust design controls (Ring Thickness, Bar Width, Line Width, etc.)
-6. Click **Generate** — chart appears on canvas as grouped native shapes
+6. Click **Create Chart** — chart appears on canvas as grouped native shapes
 
 ### Update an existing chart
 
@@ -107,8 +107,8 @@ Vertical bar chart with labels, values, and optional grid. Supports single, stac
 | Mode | Single / Stacked / Grouped | Bar chart sub-type (stacked = accumulated, grouped = side-by-side) |
 | Bar Width | 10–100% | Bar width (% of slot width) |
 | Corner Radius | 0–100% | Bar corner rounding. 100% = pill shape |
-| Grid Lines | 1–10 | Number of horizontal grid lines |
-| Grid Color | picker | Grid line color (default `#EEEEEE`) |
+| Horizontal | on/off | Flip bars to horizontal orientation |
+| Floating | on/off | Floating bar mode |
 
 ### Line
 
@@ -119,8 +119,8 @@ Line chart with data points and optional curve smoothing.
 | Line Width | 1–128 | Stroke thickness |
 | Point Size | 0–128 | Data point radius (0 = hidden) |
 | Smooth Curve | on/off | Monotone cubic interpolation (no overshooting) |
-| Grid Lines | 2–10 | Number of horizontal grid lines |
-| Grid Color | picker | Grid line color |
+| Stepped | Off / Before / After / Middle | Stepped line mode |
+| Dash | Solid / Dashed / Dotted / Dash-Dot | Line dash style |
 
 ### Area
 
@@ -131,8 +131,9 @@ Filled area chart — like Line, but with a colored fill under the curve.
 | Line Width | 1–128 | Stroke thickness |
 | Fill Opacity | 0–100% | Fill transparency |
 | Smooth Curve | on/off | Monotone cubic interpolation |
-| Grid Lines | 2–10 | Number of horizontal grid lines |
-| Grid Color | picker | Grid line color |
+| Stacked | on/off | Stack multiple area series |
+| Gradient Fill | on/off | Gradient from solid to transparent |
+| Dash | Solid / Dashed / Dotted / Dash-Dot | Line dash style |
 
 ### Radar
 
@@ -145,15 +146,49 @@ Spider/radar chart for multi-axis data comparison.
 | Fill Opacity | 0–100% | Fill transparency |
 | Grid Levels | 2–8 | Number of concentric rings |
 
-### Common controls (all types)
+### Mixed
+
+Combines bar and line series on the same chart.
+
+| Control | Range | Description |
+|---------|-------|-------------|
+| Line Width | 1–128 | Line series stroke thickness |
+| Point Size | 0–128 | Data point radius |
+
+### Scatter
+
+Displays data as individual points (dots). No connecting lines.
+
+| Control | Range | Description |
+|---------|-------|-------------|
+| Point Size | 1–128 | Dot radius |
+
+### Common controls
+
+**Display** (all types): Title, Labels, Values, Legend toggles. Grid / Grid Values / Center Total filtered per chart type.
+
+**Grid** (Bar, Line, Area, Radar, Mixed, Scatter):
+
+| Control | Description |
+|---------|-------------|
+| Horizontal | Toggle + line count (1–20) |
+| Vertical | Toggle + line count (1–20) |
+| Grid Color | Shared color picker (default `#888888`) |
+
+**Stroke** (Bar, Line, Area, Mixed):
 
 | Control | Description |
 |---------|-------------|
 | Stroke Width | Outline width (0–10, 0 = no stroke) |
 | Stroke Color | Outline color |
+
+**Font** (all types):
+
+| Control | Description |
+|---------|-------------|
 | Font Size | Base font size (8–24px) |
 | Weight | Regular, Semi-Bold, Bold |
-| Font Family | Any Penpot font, including uploaded |
+| Family | Source Sans Pro, Inter, Roboto, Open Sans, Noto Sans, Montserrat |
 
 ## Data Import
 

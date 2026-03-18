@@ -2,6 +2,31 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.9.0] — 2026-03-18
+
+### Added
+- **Scatter chart**: new chart type displaying data points as dots, supports multi-series, grid, value labels, and legend
+- **Mixed chart accordion**: Line Width and Point Size controls for the Mixed chart type
+- **Scatter chart accordion**: Point Size control for Scatter chart type
+- **Independent H/V grid**: separate checkboxes and line count sliders for horizontal and vertical grid lines; shared color picker
+- **Font family options**: added Inter, Roboto, Open Sans, Noto Sans, Montserrat alongside Source Sans Pro
+- **Auto-parse CSV on paste**: data auto-parses when pasting into the textarea (no need to click Parse)
+
+### Changed
+- **Default grid color**: changed from `#EEEEEE` to `#888888` for visibility on both light and dark backgrounds
+- **Series naming**: default series names now `S1`, `S2`, `S3`… instead of `Series A`, `Series B`, `Series C`…
+- **Chart type buttons**: single flexible row that scales with window width
+- **Accordion order**: reordered to Chart Settings → Display → Color → Stroke → Grid → Font
+- **Button labels**: "Generate" → "Create Chart" / "Update Chart"
+- **Display toggles filtered**: Center Total only for Donut, Grid/Grid Values only for non-Donut types
+- **Slider units**: consistent `px`/`%`/`°` suffixes on all slider value labels
+- **Sticky bottom bar**: Size + Create/Update bar stays visible at bottom with background and border
+- **Items badge**: hidden when data table is empty (no "0 items" shown)
+
+### Removed
+- **Stroke for Scatter/Radar**: Stroke section hidden for chart types where it has no effect
+- **Series count selector**: removed — series count derived dynamically from data columns
+
 ## [1.8.0] — 2026-03-18
 
 ### Added
