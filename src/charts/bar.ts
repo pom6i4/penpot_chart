@@ -26,16 +26,18 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
     const chartW = width - padding * 2 - axisWidth;
     const chartH = height - titleHeight - padding * 2 - labelHeight - legendHeight;
 
-    // Calculate max value based on mode
+    // Calculate max/min value based on mode
     let maxVal: number;
+    let minVal: number;
     if (barMode === "stacked" && seriesCount > 1) {
-        // Max is the largest total (sum of values per category)
         maxVal = Math.max(...data.map((d) => d.values ? d.values.reduce((s, v) => s + v, 0) : d.value));
+        minVal = 0;
     } else if (barMode === "grouped" && seriesCount > 1) {
-        // Max is the single largest individual value across all series
         maxVal = Math.max(...data.flatMap((d) => d.values ?? [d.value]));
+        minVal = Math.min(0, ...data.flatMap((d) => d.values ?? [d.value]));
     } else {
         maxVal = Math.max(...data.map((d) => d.value));
+        minVal = Math.min(0, ...data.map((d) => d.value));
     }
 
     // Bar gap as percentage of chart width
@@ -73,16 +75,14 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
         });
     }
 
-    // Grid lines
+    // Grid lines (including negative axis)
     if (showGrid) {
         const gridLines = spec.gridLines ?? 5;
         const gridColor = spec.gridColor || "#EEEEEE";
         const showGridValues = spec.showGridValues ?? true;
         for (let i = 0; i <= gridLines; i++) {
             const y = chartY + chartH - (i / gridLines) * chartH;
-            const val = Math.round((maxVal * i) / gridLines);
-
-            // Y-axis label
+            const val = Math.round(minVal + ((maxVal - minVal) * i) / gridLines);
             if (showGridValues) {
                 ops.push({
                     kind: "create_text",
@@ -97,9 +97,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     name: `Y-axis: ${val}`,
                 });
             }
-
-            // Grid line — always draw baseline at i=0
-            if (i > 0 || gridLines <= 1) {
+            if (i > 0) {
                 ops.push({
                     kind: "create_rect",
                     x: chartX,
@@ -110,6 +108,19 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     name: `Grid ${i}`,
                 });
             }
+        }
+        // Zero baseline when there are negative values
+        if (minVal < 0) {
+            const zeroY = chartY + chartH - scale(0, minVal, maxVal, 0, chartH);
+            ops.push({
+                kind: "create_rect",
+                x: chartX,
+                y: zeroY,
+                width: chartW,
+                height: 1.5,
+                fill: "#AAAAAA",
+                name: "Zero baseline",
+            });
         }
     }
 
@@ -210,6 +221,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
         // GROUPED: sub-bars side by side within each category
         const subBarGap = 2;
         const subBarWidth = Math.max(1, (fullBarWidth - subBarGap * (seriesCount - 1)) / seriesCount);
+        const zeroYGrouped = chartY + chartH - scale(0, minVal, maxVal, 0, chartH);
 
         data.forEach((dp, catIdx) => {
             const values = dp.values ?? [dp.value];
@@ -217,8 +229,9 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
 
             values.forEach((val, serIdx) => {
                 const subBarX = barXStart + serIdx * (subBarWidth + subBarGap);
-                const barH = scale(val, 0, maxVal, 0, chartH);
-                const barY = chartY + chartH - barH;
+                const valY = chartY + chartH - scale(val, minVal, maxVal, 0, chartH);
+                const barTop = val >= 0 ? valY : zeroYGrouped;
+                const barH = Math.abs(valY - zeroYGrouped);
                 const color = getColor(palette, serIdx);
 
                 const barCornerPct = spec.barCornerRadius ?? 5;
@@ -228,7 +241,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                 ops.push({
                     kind: "create_rect",
                     x: subBarX,
-                    y: barY,
+                    y: barTop,
                     width: subBarWidth,
                     height: barH,
                     fill: color,
@@ -275,12 +288,16 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
         });
 
     } else {
-        // SINGLE: original single-series bar chart
+        // SINGLE: original single-series bar chart (with negative value support)
+        const zeroY = chartY + chartH - scale(0, minVal, maxVal, 0, chartH);
         data.forEach((dp, i) => {
             const color = dp.color || getColor(palette, i);
-            const barH = scale(dp.value, 0, maxVal, 0, chartH);
+            const valY = chartY + chartH - scale(dp.value, minVal, maxVal, 0, chartH);
             const barX = chartX + gapPerSlot + i * (slotWidth + gapPerSlot) + barInsetX;
-            const barY = chartY + chartH - barH;
+
+            // For negative values, bar goes from zero line DOWN
+            const barTop = dp.value >= 0 ? valY : zeroY;
+            const barH = Math.abs(valY - zeroY);
 
             const barCornerPct = spec.barCornerRadius ?? 5;
             const maxBarCorner = Math.min(fullBarWidth, barH) / 2;
@@ -289,7 +306,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
             ops.push({
                 kind: "create_rect",
                 x: barX,
-                y: barY,
+                y: barTop,
                 width: fullBarWidth,
                 height: barH,
                 fill: color,
@@ -300,11 +317,13 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
             });
 
             if (showValues) {
+                // For negative values, show label below the bar
+                const labelY = dp.value >= 0 ? barTop - 18 : barTop + barH + 4;
                 ops.push({
                     kind: "create_text",
                     text: String(dp.value),
                     x: barX,
-                    y: barY - 18,
+                    y: labelY,
                     width: fullBarWidth,
                     height: 16,
                     fontSize: 11,
