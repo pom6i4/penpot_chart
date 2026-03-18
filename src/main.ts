@@ -660,6 +660,12 @@ function populateUIFromSpec(spec: ChartSpec) {
     const steppedSel = document.getElementById("opt-stepped-line") as HTMLSelectElement;
     if (steppedSel) steppedSel.value = spec.steppedLine ?? "off";
 
+    // Dash style (#44)
+    const dashLine = document.getElementById("opt-dash-line") as HTMLSelectElement;
+    const dashArea = document.getElementById("opt-dash-area") as HTMLSelectElement;
+    if (dashLine) dashLine.value = spec.lineDash ?? "solid";
+    if (dashArea) dashArea.value = spec.lineDash ?? "solid";
+
     // Horizontal bar
     const horizontalCb = document.getElementById("opt-horizontal") as HTMLInputElement;
     if (horizontalCb) horizontalCb.checked = spec.horizontalBar ?? false;
@@ -752,6 +758,7 @@ function generate() {
         pointSize: Number((document.getElementById(`opt-pointsize-${currentType}`) as HTMLInputElement)?.value ?? 4),
         fillOpacity: Number((document.getElementById(`opt-fillopacity-${currentType}`) as HTMLInputElement)?.value ?? 25),
         curveSmooth: (document.getElementById(`opt-smooth-${currentType}`) as HTMLInputElement)?.checked ?? false,
+        lineDash: ((document.getElementById(`opt-dash-${currentType}`) as HTMLSelectElement)?.value || "solid") as "solid" | "dashed" | "dotted" | "dash-dot",
         steppedLine: ((document.getElementById("opt-stepped-line") as HTMLSelectElement)?.value || "off") as "off" | "before" | "after" | "middle",
         gridLevels: Number(($("opt-gridlevels") as HTMLInputElement).value) || 3,
         horizontalBar: (document.getElementById("opt-horizontal") as HTMLInputElement)?.checked ?? false,

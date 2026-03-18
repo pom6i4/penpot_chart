@@ -103,11 +103,18 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
         outlineEl = `<path d="${pathD}" fill="none" stroke="${strokeCol}" stroke-width="${lineW + strokeW * 2}" stroke-linecap="round" stroke-linejoin="round" />`;
     }
 
+    // Dash pattern (#44)
+    const dashMode = spec.lineDash ?? "solid";
+    let dashAttr = "";
+    if (dashMode === "dashed") dashAttr = ` stroke-dasharray="${lineW * 4} ${lineW * 2}"`;
+    else if (dashMode === "dotted") dashAttr = ` stroke-dasharray="${lineW} ${lineW * 2}"`;
+    else if (dashMode === "dash-dot") dashAttr = ` stroke-dasharray="${lineW * 4} ${lineW * 2} ${lineW} ${lineW * 2}"`;
+
     const lineSvg = wrapSVG(
         width,
         height,
         outlineEl +
-        `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="${lineW}" stroke-linecap="round" stroke-linejoin="round" />`
+        `<path d="${pathD}" fill="none" stroke="${color}" stroke-width="${lineW}" stroke-linecap="round" stroke-linejoin="round"${dashAttr} />`
     );
     ops.push({
         kind: "create_shape_svg",

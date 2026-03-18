@@ -40,6 +40,7 @@ export interface ChartSpec {
     pointSize: number;        // data point dot radius (0–128, 0=hidden)
     fillOpacity: number;      // area/radar fill opacity (0–100%)
     curveSmooth: boolean;     // smooth curves for line/area
+    lineDash: "solid" | "dashed" | "dotted" | "dash-dot";  // line dash pattern (#44)
     steppedLine: "off" | "before" | "after" | "middle";  // stepped line mode (#36)
     gridLevels: number;       // radar grid rings (2–8)
     // Bar horizontal
