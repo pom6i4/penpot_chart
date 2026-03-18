@@ -179,7 +179,7 @@ function init() {
     // + Series: adds a new column (series) to all data rows
     $("btn-add-series").addEventListener("click", () => {
         const newIdx = currentSeriesNames.length;
-        currentSeriesNames.push(`Series ${String.fromCharCode(65 + newIdx)}`);  // A, B, C, ...
+        currentSeriesNames.push(`S${newIdx + 1}`);  // S1, S2, S3, ...
         currentData.forEach(dp => {
             if (!dp.values) dp.values = [dp.value];
             dp.values.push(Math.round(Math.random() * 50 + 10));
