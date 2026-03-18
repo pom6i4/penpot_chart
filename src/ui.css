@@ -195,7 +195,7 @@ body {
 
 .chart-types {
   display: flex;
-  gap: 4px;
+  gap: 3px;
 }
 
 .chart-type-btn {
@@ -203,16 +203,17 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  padding: 8px 4px;
+  gap: 2px;
+  padding: 6px 2px;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   color: var(--text-dim);
   cursor: pointer;
   transition: all 0.15s ease;
-  font-size: 9px;
+  font-size: 8px;
   font-family: var(--font);
+  min-width: 0;
 }
 
 .chart-type-btn:hover {
@@ -228,8 +229,8 @@ body {
 }
 
 .chart-type-btn svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
 }
 
 /* ─── Data Table ──────────────────────────────── */

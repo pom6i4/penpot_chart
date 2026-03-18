@@ -12,6 +12,7 @@ import { buildBarChart, buildHorizontalBarChart } from "./charts/bar";
 import { buildLineChart } from "./charts/line";
 import { buildAreaChart } from "./charts/area";
 import { buildRadarChart } from "./charts/radar";
+import { buildMixedChart } from "./charts/mixed";
 
 // Open the plugin UI panel
 // Use absolute URL so it works when deployed on the same domain as Penpot
@@ -78,6 +79,7 @@ function buildFromSpec(spec: ChartSpec): ChartOp[] {
         case "line": return buildLineChart(spec);
         case "area": return buildAreaChart(spec);
         case "radar": return buildRadarChart(spec);
+        case "mixed": return buildMixedChart(spec);
         default: return buildDonutChart(spec);
     }
 }

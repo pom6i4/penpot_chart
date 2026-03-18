@@ -65,6 +65,21 @@ export function generateRandomData(type: ChartType, count?: number, multiSeries?
         return { data };
     }
 
+    if (type === "mixed") {
+        // Mixed: always multi-series (series 0 = bars, series 1+ = lines)
+        const labels = LABELS_GENERAL.slice(0, n);
+        const sc = seriesCount ?? 2;
+        const names = ["Revenue", "Target", ...SERIES_NAMES.slice(2, sc)];
+        const data = labels.map((label) => {
+            const barVal = Math.round(20 + Math.random() * 60);
+            const values = [barVal, ...Array.from({ length: sc - 1 }, () =>
+                Math.round(20 + Math.random() * 60)
+            )];
+            return { label, value: values[0], values };
+        });
+        return { data, seriesNames: names.slice(0, sc) };
+    }
+
     // bar (default)
     const labels = LABELS_GENERAL.slice(0, n);
 

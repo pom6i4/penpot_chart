@@ -114,7 +114,7 @@ function init() {
         const isBarMulti = currentType === "bar" && barMode !== "single";
         const sc = Number((document.getElementById("opt-seriescount") as HTMLSelectElement)?.value) || 3;
         // line/area + radar can use multi-series when series count is available
-        const isLineAreaMulti = (currentType === "line" || currentType === "area" || currentType === "radar") && sc > 1
+        const isLineAreaMulti = (currentType === "line" || currentType === "area" || currentType === "radar" || currentType === "mixed") && sc > 1
             && document.getElementById("btn-add-series")?.style.display !== "none";
         const result = generateRandomData(currentType, undefined, isBarMulti || isLineAreaMulti, sc);
         currentData = result.data;
@@ -317,7 +317,7 @@ function updateDesignControls(type: ChartType) {
     // Show + Series and Series Count for line/area (always), bar (stacked/grouped only)
     const addSeriesBtn = document.getElementById("btn-add-series");
     const scEl = document.getElementById("opt-seriescount");
-    if (type === "line" || type === "area" || type === "radar") {
+    if (type === "line" || type === "area" || type === "radar" || type === "mixed") {
         if (addSeriesBtn) addSeriesBtn.style.display = "";
         if (scEl) scEl.style.display = "";
     } else if (type === "bar") {
