@@ -3,7 +3,7 @@
 > Create beautiful, fully editable charts directly on your Penpot canvas.
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-1.9.0-green)
+![Version](https://img.shields.io/badge/version-1.9.1-green)
 ![Penpot](https://img.shields.io/badge/Penpot-plugin-teal)
 
 ## Features
@@ -84,6 +84,13 @@ In Penpot → **Plugin Manager** → paste `http://localhost:4401/manifest.json`
 3. Modify anything → click **Update Chart**
 4. Selection stays — keep editing and updating as needed
 5. To create a **new** chart — click empty canvas to deselect, then Generate
+
+**Smart Update** preserves manual edits:
+- **Scale** — if you resized the chart group, the new chart keeps those dimensions
+- **Rotation** — any rotation applied to the group is preserved
+- **Hidden sub-groups** — if you hid Legend, Grid, or Title, they stay hidden after Update
+- **Text positions** — manually moved labels, values, and title keep their positions
+- **Fonts** — custom font family, weight, and size on text elements are preserved
 
 ## Chart Types
 

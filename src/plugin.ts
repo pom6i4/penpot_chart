@@ -102,7 +102,15 @@ penpot.ui.onMessage<PluginMessage>((message) => {
             let overrideX: number | undefined;
             let overrideY: number | undefined;
 
-            // If updating, delete the old group and reuse its position
+            // Preserved state from old group (safe manual edits)
+            let oldRotation: number | undefined;
+            let oldScaleX: number | undefined;
+            let oldScaleY: number | undefined;
+            const hiddenSubGroups: Set<string> = new Set();
+            // Text element overrides: name → {dx, dy, fontId, fontFamily, fontWeight, fontSize}
+            const textOverrides: Map<string, { dx: number; dy: number; fontId?: string; fontFamily?: string; fontWeight?: string; fontSize?: number }> = new Map();
+
+            // If updating, capture state from old group before deleting
             if (message.kind === "update" && message.groupId) {
                 const page = penpot.currentPage;
                 if (page) {
@@ -110,6 +118,69 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                     if (oldGroup) {
                         overrideX = oldGroup.x;
                         overrideY = oldGroup.y;
+
+                        // Capture rotation
+                        try {
+                            if (oldGroup.rotation && oldGroup.rotation !== 0) {
+                                oldRotation = oldGroup.rotation;
+                            }
+                        } catch (_) {}
+
+                        // Capture scale: compare actual size vs spec size
+                        try {
+                            const origW = spec.width;
+                            const origH = spec.height;
+                            if (oldGroup.width && oldGroup.height && origW && origH) {
+                                const sx = oldGroup.width / origW;
+                                const sy = oldGroup.height / origH;
+                                // Only preserve if user actually resized (>2% difference)
+                                if (Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02) {
+                                    oldScaleX = sx;
+                                    oldScaleY = sy;
+                                }
+                            }
+                        } catch (_) {}
+
+                        // Capture hidden sub-groups and text element positions/fonts
+                        try {
+                            const groupX = oldGroup.x || 0;
+                            const groupY = oldGroup.y || 0;
+
+                            // Recursive function to capture text elements from nested groups
+                            function captureTexts(parent: any, prefix: string) {
+                                const kids = parent.children;
+                                if (!kids) return;
+                                for (const child of kids) {
+                                    // Hidden sub-groups
+                                    if (child.hidden === true && child.name) {
+                                        hiddenSubGroups.add(child.name);
+                                    }
+                                    // Text elements — capture position offset + font
+                                    if (child.type === "text" && child.name) {
+                                        const key = prefix ? `${prefix}/${child.name}` : child.name;
+                                        const dx = (child.x || 0) - groupX;
+                                        const dy = (child.y || 0) - groupY;
+                                        const override: any = { dx, dy };
+                                        try {
+                                            const range = child.getRange(0, 1);
+                                            if (range) {
+                                                if ((range as any).fontId) override.fontId = (range as any).fontId;
+                                                if ((range as any).fontFamily) override.fontFamily = (range as any).fontFamily;
+                                                if ((range as any).fontWeight) override.fontWeight = String((range as any).fontWeight);
+                                                if ((range as any).fontSize) override.fontSize = (range as any).fontSize;
+                                            }
+                                        } catch (_) {}
+                                        textOverrides.set(key, override);
+                                    }
+                                    // Recurse into sub-groups
+                                    if (child.children) {
+                                        captureTexts(child, child.name || prefix);
+                                    }
+                                }
+                            }
+                            captureTexts(oldGroup, "");
+                        } catch (_) {}
+
                         try { oldGroup.remove(); } catch (e) {
                             console.warn("[penpot-chart] Could not remove old group:", e);
                         }
@@ -124,11 +195,76 @@ penpot.ui.onMessage<PluginMessage>((message) => {
             // Store spec on the created group for future editing
             if (result.group) {
                 result.group.setPluginData("chart-spec", JSON.stringify(spec));
-                result.group.setPluginData("chart-version", "1.8.0");
-                // If updating, move group to exact old position
+                result.group.setPluginData("chart-version", "1.9.1");
+
+                // Restore position
                 if (overrideY !== undefined) {
                     result.group.y = overrideY;
                 }
+
+                // Restore rotation
+                if (oldRotation !== undefined) {
+                    try { result.group.rotation = oldRotation; } catch (_) {}
+                }
+
+                // Restore scale (resize to match old dimensions)
+                if (oldScaleX !== undefined && oldScaleY !== undefined) {
+                    try {
+                        result.group.resize(spec.width * oldScaleX, spec.height * oldScaleY);
+                    } catch (_) {}
+                }
+
+                // Restore hidden sub-groups and text element positions/fonts
+                try {
+                    const newGroupX = result.group.x || 0;
+                    const newGroupY = result.group.y || 0;
+
+                    function restoreTexts(parent: any, prefix: string) {
+                        const kids = parent.children;
+                        if (!kids) return;
+                        for (const child of kids) {
+                            // Restore hidden state
+                            if (child.name && hiddenSubGroups.has(child.name)) {
+                                child.hidden = true;
+                            }
+                            // Restore text position and font
+                            if (child.type === "text" && child.name) {
+                                const key = prefix ? `${prefix}/${child.name}` : child.name;
+                                const saved = textOverrides.get(key);
+                                if (saved) {
+                                    // Restore position (apply saved offset from group origin)
+                                    child.x = newGroupX + saved.dx;
+                                    child.y = newGroupY + saved.dy;
+                                    // Restore font if changed by user
+                                    try {
+                                        const text = child.characters || child.plainText || "";
+                                        if (text.length > 0) {
+                                            const range = child.getRange(0, text.length);
+                                            if (range && saved.fontId) {
+                                                (range as any).fontId = saved.fontId;
+                                                if (saved.fontFamily) (range as any).fontFamily = saved.fontFamily;
+                                                // Find matching variant
+                                                const font = penpot.fonts.all.find((f: any) => f.fontId === saved.fontId);
+                                                if (font && font.variants && saved.fontWeight) {
+                                                    const variant = font.variants.find((v: any) => String(v.fontWeight) === saved.fontWeight);
+                                                    if (variant) (range as any).fontVariantId = variant.fontVariantId || variant.id;
+                                                }
+                                            }
+                                            if (range && saved.fontWeight) (range as any).fontWeight = saved.fontWeight;
+                                            if (range && saved.fontSize) (range as any).fontSize = saved.fontSize;
+                                        }
+                                    } catch (_) {}
+                                }
+                            }
+                            // Recurse into sub-groups
+                            if (child.children) {
+                                restoreTexts(child, child.name || prefix);
+                            }
+                        }
+                    }
+                    restoreTexts(result.group, "");
+                } catch (_) {}
+
                 // Re-select the new group so selection is preserved after update
                 try {
                     penpot.selection = [result.group];
