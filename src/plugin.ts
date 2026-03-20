@@ -106,9 +106,14 @@ penpot.ui.onMessage<PluginMessage>((message) => {
             let oldRotation: number | undefined;
             let oldScaleX: number | undefined;
             let oldScaleY: number | undefined;
+            let oldOpacity: number | undefined;
+            let oldBlendMode: string | undefined;
+            let oldShadows: any[] | undefined;
+            let oldBlur: any | undefined;
+            let oldGroupName: string | undefined;
             const hiddenSubGroups: Set<string> = new Set();
-            // Text element overrides: name → {dx, dy, fontId, fontFamily, fontWeight, fontSize}
-            const textOverrides: Map<string, { dx: number; dy: number; fontId?: string; fontFamily?: string; fontWeight?: string; fontSize?: number }> = new Map();
+            // Text element overrides: name → {dx, dy, fontId, fontFamily, fontWeight, fontSize, fillColor}
+            const textOverrides: Map<string, { dx: number; dy: number; fontId?: string; fontFamily?: string; fontWeight?: string; fontSize?: number; fillColor?: string }> = new Map();
             let oldDataCount = -1; // number of data points in old chart
 
             // If updating, capture state from old group before deleting
@@ -124,6 +129,34 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                         try {
                             if (oldGroup.rotation && oldGroup.rotation !== 0) {
                                 oldRotation = oldGroup.rotation;
+                            }
+                        } catch (_) {}
+
+                        // Capture opacity (default is 1)
+                        try {
+                            if (oldGroup.opacity !== undefined && oldGroup.opacity !== 1) {
+                                oldOpacity = oldGroup.opacity;
+                            }
+                        } catch (_) {}
+
+                        // Capture blend mode (default is "normal")
+                        try {
+                            if (oldGroup.blendMode && oldGroup.blendMode !== "normal") {
+                                oldBlendMode = oldGroup.blendMode;
+                            }
+                        } catch (_) {}
+
+                        // Capture shadows and blur
+                        try {
+                            if (oldGroup.shadows?.length > 0) oldShadows = oldGroup.shadows;
+                            if (oldGroup.blur) oldBlur = oldGroup.blur;
+                        } catch (_) {}
+
+                        // Capture custom group name (if user renamed it)
+                        try {
+                            const defaultName = `Chart: ${spec.type}`;
+                            if (oldGroup.name && oldGroup.name !== defaultName) {
+                                oldGroupName = oldGroup.name;
                             }
                         } catch (_) {}
 
@@ -175,6 +208,7 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                                                 if ((range as any).fontFamily) override.fontFamily = (range as any).fontFamily;
                                                 if ((range as any).fontWeight) override.fontWeight = String((range as any).fontWeight);
                                                 if ((range as any).fontSize) override.fontSize = (range as any).fontSize;
+                                                if ((range as any).fills?.[0]?.color) override.fillColor = (range as any).fills[0].color;
                                             }
                                         } catch (_) {}
                                         textOverrides.set(key, override);
@@ -202,7 +236,7 @@ penpot.ui.onMessage<PluginMessage>((message) => {
             // Store spec on the created group for future editing
             if (result.group) {
                 result.group.setPluginData("chart-spec", JSON.stringify(spec));
-                result.group.setPluginData("chart-version", "1.9.1");
+                result.group.setPluginData("chart-version", "1.9.2");
 
                 // Restore position
                 if (overrideY !== undefined) {
@@ -219,6 +253,29 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                     try {
                         result.group.resize(spec.width * oldScaleX, spec.height * oldScaleY);
                     } catch (_) {}
+                }
+
+                // Restore opacity
+                if (oldOpacity !== undefined) {
+                    try { result.group.opacity = oldOpacity; } catch (_) {}
+                }
+
+                // Restore blend mode
+                if (oldBlendMode) {
+                    try { result.group.blendMode = oldBlendMode; } catch (_) {}
+                }
+
+                // Restore shadows and blur
+                if (oldShadows) {
+                    try { result.group.shadows = oldShadows; } catch (_) {}
+                }
+                if (oldBlur) {
+                    try { result.group.blur = oldBlur; } catch (_) {}
+                }
+
+                // Restore custom group name
+                if (oldGroupName) {
+                    try { result.group.name = oldGroupName; } catch (_) {}
                 }
 
                 // Restore hidden sub-groups and text element positions/fonts
@@ -259,6 +316,9 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                                             }
                                             if (range && saved.fontWeight) (range as any).fontWeight = saved.fontWeight;
                                             if (range && saved.fontSize) (range as any).fontSize = saved.fontSize;
+                                            if (range && saved.fillColor) {
+                                                try { (range as any).fills = [{ color: saved.fillColor, opacity: 1 }]; } catch (_) {}
+                                            }
                                         }
                                     } catch (_) {}
                                 }

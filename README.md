@@ -3,7 +3,7 @@
 > Create beautiful, fully editable charts directly on your Penpot canvas.
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-1.9.1-green)
+![Version](https://img.shields.io/badge/version-1.9.2-green)
 ![Penpot](https://img.shields.io/badge/Penpot-plugin-teal)
 
 ## Features
@@ -89,8 +89,13 @@ In Penpot → **Plugin Manager** → paste `http://localhost:4401/manifest.json`
 - **Scale** — if you resized the chart group, the new chart keeps those dimensions
 - **Rotation** — any rotation applied to the group is preserved
 - **Hidden sub-groups** — if you hid Legend, Grid, or Title, they stay hidden after Update
-- **Text positions** — manually moved labels, values, and title keep their positions
+- **Text positions** — manually moved labels, values, and title keep their positions (when data count unchanged)
 - **Fonts** — custom font family, weight, and size on text elements are preserved
+- **Text color** — custom fill color on text elements is preserved
+- **Opacity** — group opacity is preserved
+- **Blend mode** — non-normal blend modes are preserved
+- **Shadow & blur** — drop shadows and blur effects on the group are preserved
+- **Group name** — if you renamed the chart group, the custom name is kept
 
 ## Chart Types
 
