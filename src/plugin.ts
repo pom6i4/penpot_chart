@@ -109,6 +109,7 @@ penpot.ui.onMessage<PluginMessage>((message) => {
             const hiddenSubGroups: Set<string> = new Set();
             // Text element overrides: name → {dx, dy, fontId, fontFamily, fontWeight, fontSize}
             const textOverrides: Map<string, { dx: number; dy: number; fontId?: string; fontFamily?: string; fontWeight?: string; fontSize?: number }> = new Map();
+            let oldDataCount = -1; // number of data points in old chart
 
             // If updating, capture state from old group before deleting
             if (message.kind === "update" && message.groupId) {
@@ -139,6 +140,12 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                                     oldScaleY = sy;
                                 }
                             }
+                        } catch (_) {}
+
+                        // Read old data count from spec
+                        try {
+                            const oldSpec = JSON.parse(oldGroup.getPluginData("chart-spec") || "{}");
+                            if (oldSpec.data?.length) oldDataCount = oldSpec.data.length;
                         } catch (_) {}
 
                         // Capture hidden sub-groups and text element positions/fonts
@@ -227,8 +234,8 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                             if (child.name && hiddenSubGroups.has(child.name)) {
                                 child.hidden = true;
                             }
-                            // Restore text position and font
-                            if (child.type === "text" && child.name) {
+                            // Restore text position and font (ONLY if data count unchanged)
+                            if (child.type === "text" && child.name && oldDataCount === spec.data.length) {
                                 const key = prefix ? `${prefix}/${child.name}` : child.name;
                                 const saved = textOverrides.get(key);
                                 if (saved) {
