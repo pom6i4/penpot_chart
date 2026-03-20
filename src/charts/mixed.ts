@@ -51,6 +51,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
             fontWeight: userFontWeight,
             color: "#333333",
             name: "Title",
+            group: "Title",
         });
     }
 
@@ -67,17 +68,17 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
                 const y = chartY + chartH - (i / hLines) * chartH;
                 const val = Math.round(minVal + ((maxVal - minVal) * i) / hLines);
                 if (showGridValues) {
-                    ops.push({ kind: "create_text", text: String(val), x: padding, y: y - 7, width: axisWidth - 6, height: 14, fontSize: 10, color: "#999999", align: "right", name: `Y-axis: ${val}` });
+                    ops.push({ kind: "create_text", text: String(val), x: padding, y: y - 7, width: axisWidth - 6, height: 14, fontSize: 10, color: "#999999", align: "right", name: `Y-axis: ${val}`, group: "Grid" });
                 }
                 if (i > 0) {
-                    ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}` });
+                    ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}`, group: "Grid" });
                 }
             }
         }
         if (showV) {
             for (let i = 1; i < vLines; i++) {
                 const x = chartX + (i / vLines) * chartW;
-                ops.push({ kind: "create_rect", x, y: chartY, width: 1, height: chartH, fill: gridColor, name: `VGrid ${i}` });
+                ops.push({ kind: "create_rect", x, y: chartY, width: 1, height: chartH, fill: gridColor, name: `VGrid ${i}`, group: "Grid" });
             }
         }
     }
@@ -114,6 +115,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
             strokeColor: strokeW > 0 ? strokeCol : undefined,
             strokeWidth: strokeW > 0 ? strokeW : undefined,
             name: `Bar: ${dp.label}`,
+            group: "Data",
         });
 
         // Bar value label
@@ -131,6 +133,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
                 color: "#555555",
                 align: "center",
                 name: `Value: ${dp.label}`,
+                group: "Values",
             });
         }
     });
@@ -163,6 +166,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
             svg: lineSvg,
             x: 0, y: 0, width, height,
             name: `Line: ${sName}`,
+            group: "Data",
         });
 
         // Dots
@@ -181,6 +185,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
                     width: dotR * 3,
                     height: dotR * 3,
                     name: `Point: ${data[i].label} / ${sName}`,
+                    group: "Data",
                 });
             });
         }
@@ -203,6 +208,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
                     color: getColor(palette, s),
                     align: "center",
                     name: `Value: ${data[i].label} / ${sName}`,
+                    group: "Values",
                 });
             });
         }
@@ -225,6 +231,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
                 color: "#777777",
                 align: "center",
                 name: `Label: ${dp.label}`,
+                group: "Labels",
             });
         });
     }
@@ -242,6 +249,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
                 x: lx, y: legendY + 4, width: 10, height: 10,
                 fill: color, cornerRadius: s === 0 ? 2 : 5,
                 name: `Legend dot: ${seriesNames[s] || `S${s + 1}`}`,
+                group: "Legend",
             });
             ops.push({
                 kind: "create_text",
@@ -250,6 +258,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
                 width: legendItemW - 18, height: 16,
                 fontSize: 10, color: "#666666",
                 name: `Legend: ${seriesNames[s] || `S${s + 1}`}`,
+                group: "Legend",
             });
         }
     }

@@ -50,6 +50,7 @@ export function buildScatterChart(spec: ChartSpec): ChartOp[] {
             fontWeight: userFontWeight,
             color: "#333333",
             name: "Title",
+            group: "Title",
         });
     }
 
@@ -66,17 +67,17 @@ export function buildScatterChart(spec: ChartSpec): ChartOp[] {
                 const y = chartY + chartH - (i / hLines) * chartH;
                 const val = Math.round(minVal + ((maxVal - minVal) * i) / hLines);
                 if (showGridValues) {
-                    ops.push({ kind: "create_text", text: String(val), x: padding, y: y - 7, width: axisWidth - 6, height: 14, fontSize: 10, color: "#999999", align: "right" as const, name: `Y-axis: ${val}` });
+                    ops.push({ kind: "create_text", text: String(val), x: padding, y: y - 7, width: axisWidth - 6, height: 14, fontSize: 10, color: "#999999", align: "right" as const, name: `Y-axis: ${val}`, group: "Grid" });
                 }
                 if (i > 0) {
-                    ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}` });
+                    ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}`, group: "Grid" });
                 }
             }
         }
         if (showV) {
             for (let i = 1; i < vLines; i++) {
                 const x = chartX + (i / vLines) * chartW;
-                ops.push({ kind: "create_rect", x, y: chartY, width: 1, height: chartH, fill: gridColor, name: `VGrid ${i}` });
+                ops.push({ kind: "create_rect", x, y: chartY, width: 1, height: chartH, fill: gridColor, name: `VGrid ${i}`, group: "Grid" });
             }
         }
     }
@@ -104,6 +105,7 @@ export function buildScatterChart(spec: ChartSpec): ChartOp[] {
                 width: dotR * 3,
                 height: dotR * 3,
                 name: `Point: ${dp.label}${sName ? ` / ${sName}` : ""}`,
+                group: "Data",
             });
 
             // Value label (first series only for readability)
@@ -122,6 +124,7 @@ export function buildScatterChart(spec: ChartSpec): ChartOp[] {
                     color: "#555555",
                     align: "center" as const,
                     name: `Value: ${dp.label}`,
+                    group: "Values",
                 });
             }
         });
@@ -143,6 +146,7 @@ export function buildScatterChart(spec: ChartSpec): ChartOp[] {
                 color: "#777777",
                 align: "center" as const,
                 name: `Label: ${dp.label}`,
+                group: "Labels",
             });
         });
     }
@@ -164,6 +168,7 @@ export function buildScatterChart(spec: ChartSpec): ChartOp[] {
                 x: lx, y: legendY + 2,
                 width: 12, height: 12,
                 name: `Legend dot: ${seriesNames[s] || `S${s + 1}`}`,
+                group: "Legend",
             });
             ops.push({
                 kind: "create_text",
@@ -172,6 +177,7 @@ export function buildScatterChart(spec: ChartSpec): ChartOp[] {
                 width: legendItemW - 20, height: 16,
                 fontSize: 10, color: "#666666",
                 name: `Legend: ${seriesNames[s] || `S${s + 1}`}`,
+                group: "Legend",
             });
         }
     }

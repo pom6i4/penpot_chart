@@ -55,6 +55,7 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
             fontWeight: userFontWeight,
             color: "#333333",
             name: "Title",
+            group: "Title",
         });
     }
 
@@ -127,6 +128,7 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
         svg: wrapSVG(width, height, svgContent),
         x: 0, y: 0, width, height,
         name: "Radar",
+        group: "Data",
     });
 
     // Axis labels — angle-aware positioning
@@ -171,6 +173,7 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
                 color: "#666666",
                 align,
                 name: `Axis: ${dp.label}`,
+                group: "Labels",
             });
         });
     }
@@ -197,6 +200,7 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
                 color: "#555555",
                 align: "center",
                 name: `Value: ${data[i].label}`,
+                group: "Values",
             });
         });
     }
@@ -215,6 +219,7 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
                 x: lx, y: legendY + 4, width: 10, height: 10,
                 fill: color, cornerRadius: 2,
                 name: `Legend dot: ${seriesNames[s] || `S${s + 1}`}`,
+                group: "Legend",
             });
             ops.push({
                 kind: "create_text",
@@ -223,6 +228,7 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
                 width: legendItemW - 18, height: 16,
                 fontSize: 10, color: "#666666",
                 name: `Legend: ${seriesNames[s] || `S${s + 1}`}`,
+                group: "Legend",
             });
         }
     }

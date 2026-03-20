@@ -76,6 +76,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
             fontWeight: userFontWeight,
             color: "#333333",
             name: "Title",
+            group: "Title",
         });
     }
 
@@ -101,6 +102,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
                         fontSize: 10, color: "#999999",
                         align: "right",
                         name: `Y-axis: ${val}`,
+                        group: "Grid",
                     });
                 }
                 if (i > 0) {
@@ -110,6 +112,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
                         width: chartW, height: 1,
                         fill: gridColor,
                         name: `HGrid ${i}`,
+                        group: "Grid",
                     });
                 }
             }
@@ -124,6 +127,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
                         width: 1, height: chartH,
                         fill: gridColor,
                         name: `VGrid ${i}`,
+                        group: "Grid",
                     });
                 }
             }
@@ -229,6 +233,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
             svg: areaSvg,
             x: 0, y: 0, width, height,
             name: sName ? `Area: ${sName}` : "Area",
+            group: "Data",
         });
     }
 
@@ -259,6 +264,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
                 color: "#555555",
                 align: "center",
                 name: `Value: ${data[i].label}`,
+                group: "Values",
             });
         }
         if (showLabels) {
@@ -275,6 +281,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
                 color: "#777777",
                 align: "center",
                 name: `Label: ${data[i].label}`,
+                group: "Labels",
             });
         }
     });
@@ -291,6 +298,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
                 x: lx, y: legendY + 4, width: 10, height: 10,
                 fill: color, cornerRadius: 2,
                 name: `Legend dot: ${seriesNames[s] || `S${s + 1}`}`,
+                group: "Legend",
             });
             ops.push({
                 kind: "create_text",
@@ -299,6 +307,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
                 width: legendItemW - 18, height: 16,
                 fontSize: 10, color: "#666666",
                 name: `Legend: ${seriesNames[s] || `S${s + 1}`}`,
+                group: "Legend",
             });
         }
     }

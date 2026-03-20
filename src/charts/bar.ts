@@ -72,6 +72,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
             fontWeight: userFontWeight,
             color: "#333333",
             name: "Title",
+            group: "Title",
         });
     }
 
@@ -88,17 +89,17 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                 const y = chartY + chartH - (i / hLines) * chartH;
                 const val = Math.round(minVal + ((maxVal - minVal) * i) / hLines);
                 if (showGridValues) {
-                    ops.push({ kind: "create_text", text: String(val), x: padding, y: y - 7, width: axisWidth - 6, height: 14, fontSize: 10, color: "#999999", align: "right", name: `Y-axis: ${val}` });
+                    ops.push({ kind: "create_text", text: String(val), x: padding, y: y - 7, width: axisWidth - 6, height: 14, fontSize: 10, color: "#999999", align: "right", name: `Y-axis: ${val}`, group: "Grid" });
                 }
                 if (i > 0) {
-                    ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}` });
+                    ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}`, group: "Grid" });
                 }
             }
         }
         if (showV) {
             for (let i = 1; i < vLines; i++) {
                 const x = chartX + (i / vLines) * chartW;
-                ops.push({ kind: "create_rect", x, y: chartY, width: 1, height: chartH, fill: gridColor, name: `VGrid ${i}` });
+                ops.push({ kind: "create_rect", x, y: chartY, width: 1, height: chartH, fill: gridColor, name: `VGrid ${i}`, group: "Grid" });
             }
         }
         // Zero baseline when there are negative values
@@ -110,6 +111,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                 width: chartW, height: 1.5,
                 fill: "#AAAAAA",
                 name: "Zero baseline",
+                group: "Grid",
             });
         }
     }
@@ -145,6 +147,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                 strokeColor: strokeW > 0 ? strokeCol : undefined,
                 strokeWidth: strokeW > 0 ? strokeW : undefined,
                 name: `Bar: ${dp.label}`,
+                group: "Bars",
             });
 
             if (showValues) {
@@ -160,6 +163,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     color: "#555555",
                     align: "center",
                     name: `High: ${dp.label}`,
+                    group: "Values",
                 });
                 ops.push({
                     kind: "create_text",
@@ -173,6 +177,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     color: "#999999",
                     align: "center",
                     name: `Low: ${dp.label}`,
+                    group: "Values",
                 });
             }
 
@@ -188,6 +193,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     color: "#777777",
                     align: "center",
                     name: `Label: ${dp.label}`,
+                    group: "Labels",
                 });
             }
         });
@@ -224,6 +230,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     strokeColor: strokeW > 0 ? strokeCol : undefined,
                     strokeWidth: strokeW > 0 ? strokeW : undefined,
                     name: `Bar: ${dp.label} / ${seriesNames[serIdx] || `S${serIdx + 1}`}`,
+                    group: "Bars",
                 };
 
                 if (r > 0) {
@@ -263,6 +270,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     color: "#555555",
                     align: "center",
                     name: `Value: ${dp.label}`,
+                    group: "Values",
                 });
             }
 
@@ -315,6 +323,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     strokeColor: strokeW > 0 ? strokeCol : undefined,
                     strokeWidth: strokeW > 0 ? strokeW : undefined,
                     name: `Bar: ${dp.label} / ${seriesNames[serIdx] || `S${serIdx + 1}`}`,
+                    group: "Bars",
                 });
 
                 // Individual value on top (or below for negatives)
@@ -332,6 +341,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                         color: "#555555",
                         align: "center",
                         name: `Value: ${dp.label}/${seriesNames[serIdx] || `S${serIdx + 1}`}`,
+                        group: "Values",
                     });
                 }
             });
@@ -350,6 +360,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     color: "#777777",
                     align: "center",
                     name: `Label: ${dp.label}`,
+                    group: "Labels",
                 });
             }
         });
@@ -381,6 +392,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                 strokeColor: strokeW > 0 ? strokeCol : undefined,
                 strokeWidth: strokeW > 0 ? strokeW : undefined,
                 name: `Bar: ${dp.label}`,
+                group: "Bars",
             });
 
             if (showValues) {
@@ -398,6 +410,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     color: "#555555",
                     align: "center",
                     name: `Value: ${dp.label}`,
+                    group: "Values",
                 });
             }
 
@@ -413,6 +426,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     color: "#777777",
                     align: "center",
                     name: `Label: ${dp.label}`,
+                    group: "Labels",
                 });
             }
         });
@@ -438,6 +452,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                 fill: color,
                 cornerRadius: 2,
                 name: `Legend dot: ${seriesNames[s] || `S${s + 1}`}`,
+                group: "Legend",
             });
 
             // Label
@@ -451,6 +466,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                 fontSize: 10,
                 color: "#666666",
                 name: `Legend: ${seriesNames[s] || `S${s + 1}`}`,
+                group: "Legend",
             });
         }
     }
@@ -524,6 +540,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
             fontWeight: userFontWeight,
             color: "#333333",
             name: "Title",
+            group: "Title",
         });
     }
 
@@ -543,10 +560,10 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
                 const x = chartX + (i / valLines) * chartW;
                 const val = Math.round((maxVal * i) / valLines);
                 if (showGridValues) {
-                    ops.push({ kind: "create_text", text: String(val), x: x - 18, y: chartY + chartH + 4, width: 36, height: 14, fontSize: 10, color: "#999999", align: "center", name: `X-axis: ${val}` });
+                    ops.push({ kind: "create_text", text: String(val), x: x - 18, y: chartY + chartH + 4, width: 36, height: 14, fontSize: 10, color: "#999999", align: "center", name: `X-axis: ${val}`, group: "Grid" });
                 }
                 if (i > 0 || valLines <= 1) {
-                    ops.push({ kind: "create_rect", x, y: chartY, width: 1, height: chartH, fill: gridColor, name: `VGrid ${i}` });
+                    ops.push({ kind: "create_rect", x, y: chartY, width: 1, height: chartH, fill: gridColor, name: `VGrid ${i}`, group: "Grid" });
                 }
             }
         }
@@ -554,7 +571,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
             // Category axis lines (horizontal in horizontal bar mode)
             for (let i = 1; i < hLines; i++) {
                 const y = chartY + (i / hLines) * chartH;
-                ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}` });
+                ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}`, group: "Grid" });
             }
         }
     }
@@ -588,6 +605,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
                     strokeColor: strokeW > 0 ? strokeCol : undefined,
                     strokeWidth: strokeW > 0 ? strokeW : undefined,
                     name: `Bar: ${dp.label} / ${seriesNames[serIdx] || `S${serIdx + 1}`}`,
+                    group: "Bars",
                 };
 
                 if (r > 0) {
@@ -623,6 +641,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
                     fontWeight: userFontWeight,
                     color: "#555555",
                     name: `Value: ${dp.label}`,
+                    group: "Values",
                 });
             }
 
@@ -638,6 +657,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
                     color: "#777777",
                     align: "right",
                     name: `Label: ${dp.label}`,
+                    group: "Labels",
                 });
             }
         });
@@ -666,6 +686,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
                     strokeColor: strokeW > 0 ? strokeCol : undefined,
                     strokeWidth: strokeW > 0 ? strokeW : undefined,
                     name: `Bar: ${dp.label} / ${seriesNames[serIdx] || `S${serIdx + 1}`}`,
+                    group: "Bars",
                 });
 
                 if (showValues) {
@@ -680,6 +701,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
                         fontWeight: userFontWeight,
                         color: "#555555",
                         name: `Value: ${dp.label}/${seriesNames[serIdx] || `S${serIdx + 1}`}`,
+                        group: "Values",
                     });
                 }
             });
@@ -696,6 +718,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
                     color: "#777777",
                     align: "right",
                     name: `Label: ${dp.label}`,
+                    group: "Labels",
                 });
             }
         });
@@ -720,6 +743,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
                 strokeColor: strokeW > 0 ? strokeCol : undefined,
                 strokeWidth: strokeW > 0 ? strokeW : undefined,
                 name: `Bar: ${dp.label}`,
+                group: "Bars",
             });
 
             if (showValues) {
@@ -734,6 +758,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
                     fontWeight: userFontWeight,
                     color: "#555555",
                     name: `Value: ${dp.label}`,
+                    group: "Values",
                 });
             }
 
@@ -749,6 +774,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
                     color: "#777777",
                     align: "right",
                     name: `Label: ${dp.label}`,
+                    group: "Labels",
                 });
             }
         });
@@ -772,6 +798,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
                 fill: color,
                 cornerRadius: 2,
                 name: `Legend dot: ${seriesNames[s] || `S${s + 1}`}`,
+                group: "Legend",
             });
             ops.push({
                 kind: "create_text",
@@ -783,6 +810,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
                 fontSize: 10,
                 color: "#666666",
                 name: `Legend: ${seriesNames[s] || `S${s + 1}`}`,
+                group: "Legend",
             });
         }
     }

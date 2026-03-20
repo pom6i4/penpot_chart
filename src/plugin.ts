@@ -260,7 +260,7 @@ penpot.ui.onMessage<PluginMessage>((message) => {
             // Store spec on the created group for future editing
             if (result.group) {
                 result.group.setPluginData("chart-spec", JSON.stringify(spec));
-                result.group.setPluginData("chart-version", "1.9.2");
+                result.group.setPluginData("chart-version", "1.9.3");
 
                 // Restore position
                 if (overrideY !== undefined) {
@@ -565,8 +565,8 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
     // Create sub-groups, then wrap all in a chart group
     const allSubGroupsAndShapes: any[] = [];
 
-    // Desired sub-group order for a clean layer panel
-    const groupOrder = ["Title", "Segments", "Values", "Center", "Grid", "Axes", "Legend"];
+    // Desired sub-group order for a clean layer panel (first = bottom, last = top in Penpot)
+    const groupOrder = ["Grid", "Data", "Bars", "Segments", "Center", "Values", "Labels", "Legend", "Title"];
     const orderedKeys = groupOrder.filter(k => groupBuckets.has(k));
     for (const k of groupBuckets.keys()) {
         if (!orderedKeys.includes(k)) orderedKeys.push(k);
@@ -574,8 +574,8 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
 
     // Group emoji prefixes for fallback naming
     const groupIcons: Record<string, string> = {
-        Title: "📌", Segments: "🍩", Values: "🔢",
-        Center: "⊙", Grid: "▦", Axes: "📐", Legend: "◻",
+        Title: "📌", Segments: "🍩", Values: "🔢", Bars: "📊", Data: "📈",
+        Center: "⊙", Grid: "▦", Axes: "📐", Legend: "◻", Labels: "🏷",
     };
 
     for (const key of orderedKeys) {
