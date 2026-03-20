@@ -45,8 +45,7 @@ export function generateRandomData(type: ChartType, count?: number, multiSeries?
     }
 
     if (type === "radar") {
-        const axes = ["Speed", "Power", "Range", "Defense", "Health", "Luck", "Agility", "Magic"];
-        const labels = axes.slice(0, n);
+        const labels = LABELS_GENERAL.slice(0, n);
         if (multiSeries) {
             const sc = seriesCount ?? 3;
             const names = SERIES_NAMES.slice(0, sc);
@@ -69,7 +68,7 @@ export function generateRandomData(type: ChartType, count?: number, multiSeries?
         // Mixed: always multi-series (series 0 = bars, series 1+ = lines)
         const labels = LABELS_GENERAL.slice(0, n);
         const sc = seriesCount ?? 2;
-        const names = ["Revenue", "Target", ...SERIES_NAMES.slice(2, sc)];
+        const names = SERIES_NAMES.slice(0, sc);
         const data = labels.map((label) => {
             const barVal = Math.round(20 + Math.random() * 60);
             const values = [barVal, ...Array.from({ length: sc - 1 }, () =>
