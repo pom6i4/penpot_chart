@@ -11,6 +11,9 @@ All notable changes to this project will be documented in this file.
   - **Тень и размытие**: drop shadow и blur на группе сохраняются
   - **Имя группы**: если переименовал «Chart: donut» → своё имя — сохраняется
   - **Цвет текстов**: изменённый цвет подписей/значений сохраняется при Update
+  - **Constraints**: responsive-привязки (center, scale, stretch) сохраняются
+  - **Export settings**: настройки экспорта (PNG, SVG, PDF) сохраняются
+  - **Grid guides**: направляющие на группе сохраняются
   - **Дефолтные метки**: A, B, C, D... вместо Alpha, Beta, Gamma
 - **Smart Guard**: позиции текстов восстанавливаются только при неизменном количестве сегментов
 

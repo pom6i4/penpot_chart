@@ -96,6 +96,9 @@ In Penpot → **Plugin Manager** → paste `http://localhost:4401/manifest.json`
 - **Blend mode** — non-normal blend modes are preserved
 - **Shadow & blur** — drop shadows and blur effects on the group are preserved
 - **Group name** — if you renamed the chart group, the custom name is kept
+- **Constraints** — responsive constraints (center, scale, stretch) are preserved
+- **Export settings** — configured PNG/SVG/PDF exports are preserved
+- **Grid guides** — grid/layout guides on the group are preserved
 
 ## Chart Types
 
