@@ -13,7 +13,7 @@ export function generateRandomData(type: ChartType, count?: number, multiSeries?
     const n = count ?? (type === "radar" ? 6 : type === "donut" ? 5 : 7);
 
     if (type === "line" || type === "area") {
-        const labels = LABELS_MONTHS.slice(0, n);
+        const labels = LABELS_GENERAL.slice(0, n);
         if (multiSeries) {
             const sc = seriesCount ?? 3;
             const names = SERIES_NAMES.slice(0, sc);

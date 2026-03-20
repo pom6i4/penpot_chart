@@ -177,13 +177,7 @@ function init() {
 
     $("btn-add-row").addEventListener("click", () => {
         const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-        const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-        let nextLabel: string;
-        if (currentType === "line" || currentType === "area") {
-            nextLabel = MONTHS[currentData.length % 12];
-        } else {
-            nextLabel = currentData.length < ALPHA.length ? ALPHA[currentData.length] : `${currentData.length + 1}`;
-        }
+        const nextLabel = currentData.length < ALPHA.length ? ALPHA[currentData.length] : `${currentData.length + 1}`;
         const isMulti = currentData.some(dp => dp.values && dp.values.length > 1);
         if (isMulti) {
             const sc = currentData[0]?.values?.length ?? 1;
