@@ -16,6 +16,13 @@ All notable changes to this project will be documented in this file.
 - **Логический порядок слоёв**: Grid → Data → Values → Labels → Legend → Title (сверху вниз в панели Layers)
 - Дизайнеру проще ориентироваться: можно скрывать целые группы (например, «Grid» или «Values») одним кликом
 
+### Changed
+- **Нейтральные метки данных**: все типы диаграмм теперь используют единообразные метки `A, B, C, D...` вместо тематических:
+  - Radar: ~~Speed, Power, Luck~~ → `A, B, C, D, E, F`
+  - Mixed: ~~Revenue, Target~~ → `S1, S2`
+  - Line/Area: ~~Jan, Feb, Mar~~ → `A, B, C, D, E, F, G`
+- Кнопка **+Add** всегда добавляет следующую букву алфавита для всех типов
+
 ## [1.9.2] — 2026-03-20
 
 ### Added
