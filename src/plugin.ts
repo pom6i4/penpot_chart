@@ -111,6 +111,10 @@ penpot.ui.onMessage<PluginMessage>((message) => {
             let oldShadows: any[] | undefined;
             let oldBlur: any | undefined;
             let oldGroupName: string | undefined;
+            let oldConstraintsH: string | undefined;
+            let oldConstraintsV: string | undefined;
+            let oldExports: any[] | undefined;
+            let oldGrids: any[] | undefined;
             const hiddenSubGroups: Set<string> = new Set();
             // Text element overrides: name → {dx, dy, fontId, fontFamily, fontWeight, fontSize, fillColor}
             const textOverrides: Map<string, { dx: number; dy: number; fontId?: string; fontFamily?: string; fontWeight?: string; fontSize?: number; fillColor?: string }> = new Map();
@@ -158,6 +162,26 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                             if (oldGroup.name && oldGroup.name !== defaultName) {
                                 oldGroupName = oldGroup.name;
                             }
+                        } catch (_) {}
+
+                        // Capture constraints (responsive layout)
+                        try {
+                            if (oldGroup.constraintsHorizontal && oldGroup.constraintsHorizontal !== "left") {
+                                oldConstraintsH = oldGroup.constraintsHorizontal;
+                            }
+                            if (oldGroup.constraintsVertical && oldGroup.constraintsVertical !== "top") {
+                                oldConstraintsV = oldGroup.constraintsVertical;
+                            }
+                        } catch (_) {}
+
+                        // Capture export settings
+                        try {
+                            if (oldGroup.exports?.length > 0) oldExports = oldGroup.exports;
+                        } catch (_) {}
+
+                        // Capture grid guides
+                        try {
+                            if (oldGroup.grids?.length > 0) oldGrids = oldGroup.grids;
                         } catch (_) {}
 
                         // Capture scale: compare actual size vs spec size
@@ -276,6 +300,24 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                 // Restore custom group name
                 if (oldGroupName) {
                     try { result.group.name = oldGroupName; } catch (_) {}
+                }
+
+                // Restore constraints
+                if (oldConstraintsH) {
+                    try { result.group.constraintsHorizontal = oldConstraintsH; } catch (_) {}
+                }
+                if (oldConstraintsV) {
+                    try { result.group.constraintsVertical = oldConstraintsV; } catch (_) {}
+                }
+
+                // Restore export settings
+                if (oldExports) {
+                    try { result.group.exports = oldExports; } catch (_) {}
+                }
+
+                // Restore grid guides
+                if (oldGrids) {
+                    try { result.group.grids = oldGrids; } catch (_) {}
                 }
 
                 // Restore hidden sub-groups and text element positions/fonts
