@@ -176,13 +176,15 @@ function init() {
     }
 
     $("btn-add-row").addEventListener("click", () => {
+        const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const nextLabel = currentData.length < ALPHA.length ? ALPHA[currentData.length] : `${currentData.length + 1}`;
         const isMulti = currentData.some(dp => dp.values && dp.values.length > 1);
         if (isMulti) {
             const sc = currentData[0]?.values?.length ?? 1;
             const values = Array.from({ length: sc }, () => Math.round(Math.random() * 50 + 10));
-            currentData.push({ label: `Item ${currentData.length + 1}`, value: values.reduce((s, v) => s + v, 0), values });
+            currentData.push({ label: nextLabel, value: values.reduce((s, v) => s + v, 0), values });
         } else {
-            currentData.push({ label: `Item ${currentData.length + 1}`, value: Math.round(Math.random() * 50 + 10) });
+            currentData.push({ label: nextLabel, value: Math.round(Math.random() * 50 + 10) });
         }
         renderDataTable();
     });
