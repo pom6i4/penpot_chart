@@ -280,6 +280,7 @@ function init() {
         ["opt-fontsize", "val-fontsize", "px"],
 
         ["opt-barwidth", "val-barwidth", "%"],
+        ["opt-bargap", "val-bargap", "%"],
         ["opt-barcorner", "val-barcorner", "%"],
         ["opt-linewidth-line", "val-linewidth-line", "px"],
         ["opt-linewidth-area", "val-linewidth-area", "px"],
@@ -763,6 +764,10 @@ function populateUIFromSpec(spec: ChartSpec) {
     barCornerSlider.value = String(spec.barCornerRadius ?? 5);
     $("val-barcorner").textContent = barCornerSlider.value + "%";
 
+    const barGapSlider = $("opt-bargap") as HTMLInputElement;
+    barGapSlider.value = String(spec.barGap ?? 0);
+    $("val-bargap").textContent = barGapSlider.value + "%";
+
     // Design sliders — per-chart-type controls
     for (const suffix of ["line", "area", "radar", "mixed"]) {
         const lw = document.getElementById(`opt-linewidth-${suffix}`) as HTMLInputElement;
@@ -912,7 +917,7 @@ function generate() {
         barWidthPercent: Number(($("opt-barwidth") as HTMLInputElement).value) || 80,
         barMode: (($("opt-barmode") as HTMLSelectElement)?.value || "single") as "single" | "stacked" | "grouped" | "stacked-grouped",
         seriesNames: [...currentSeriesNames],
-        barGap: 0,
+        barGap: Number(($("opt-bargap") as HTMLInputElement).value) || 0,
         segmentGap: 0,
         lineWidth: Number((document.getElementById(`opt-linewidth-${currentType}`) as HTMLInputElement)?.value ?? 2.5),
         pointSize: Number((document.getElementById(`opt-pointsize-${currentType}`) as HTMLInputElement)?.value ?? 4),

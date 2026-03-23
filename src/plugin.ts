@@ -104,8 +104,6 @@ penpot.ui.onMessage<PluginMessage>((message) => {
 
             // Preserved state from old group (safe manual edits)
             let oldRotation: number | undefined;
-            let oldScaleX: number | undefined;
-            let oldScaleY: number | undefined;
             let oldOpacity: number | undefined;
             let oldBlendMode: string | undefined;
             let oldShadows: any[] | undefined;
@@ -185,17 +183,17 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                             if (oldGroup.grids?.length > 0) oldGrids = oldGroup.grids;
                         } catch (_) {}
 
-                        // Capture scale: compare actual size vs spec size
+                        // Capture scale: compare actual size vs spec size → adopt new dimensions
                         try {
                             const origW = spec.width;
                             const origH = spec.height;
                             if (oldGroup.width && oldGroup.height && origW && origH) {
                                 const sx = oldGroup.width / origW;
                                 const sy = oldGroup.height / origH;
-                                // Only preserve if user actually resized (>2% difference)
+                                // If user resized (>2% difference), adopt new dimensions for clean refit
                                 if (Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02) {
-                                    oldScaleX = sx;
-                                    oldScaleY = sy;
+                                    spec.width = Math.round(oldGroup.width);
+                                    spec.height = Math.round(oldGroup.height);
                                 }
                             }
                         } catch (_) {}
@@ -273,13 +271,6 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                 // Restore rotation
                 if (oldRotation !== undefined) {
                     try { result.group.rotation = oldRotation; } catch (_) {}
-                }
-
-                // Restore scale (resize to match old dimensions)
-                if (oldScaleX !== undefined && oldScaleY !== undefined) {
-                    try {
-                        result.group.resize(spec.width * oldScaleX, spec.height * oldScaleY);
-                    } catch (_) {}
                 }
 
                 // Restore opacity
