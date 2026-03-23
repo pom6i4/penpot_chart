@@ -41,20 +41,17 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
         minVal = Math.min(0, ...data.map((d) => d.value));
     }
 
-    // Slot = space each category occupies (no gap applied yet)
-    const baseSlotWidth = chartW / Math.max(1, data.length);
-
-    // Bar width as percentage of the base slot (independent of gap)
-    const barWidthPct = spec.barWidthPercent ?? 80;
-    const fullBarWidth = Math.max(1, baseSlotWidth * (barWidthPct / 100));
-
-    // Bar gap: additional spacing between bars (shrinks available slot, NOT bar width)
+    // Bar gap as percentage of chart width
     const gapPercent = spec.barGap ?? 0;
     const totalGapWidth = chartW * (gapPercent / 100);
     const gapPerSlot = data.length > 1 ? totalGapWidth / (data.length + 1) : totalGapWidth / 2;
     const slotWidth = data.length > 1
         ? (chartW - totalGapWidth) / data.length
         : chartW - totalGapWidth;
+
+    // Bar width as percentage of slot width
+    const barWidthPct = spec.barWidthPercent ?? 80;
+    const fullBarWidth = Math.max(1, slotWidth * (barWidthPct / 100));
     const barInsetX = (slotWidth - fullBarWidth) / 2;
 
     const baseFontSize = spec.fontSize ?? 12;
@@ -630,20 +627,15 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
         maxVal = Math.max(...data.map((d) => d.value));
     }
 
-    // Slot = vertical space per category (no gap applied yet)
-    const baseSlotH = chartH / Math.max(1, data.length);
-
-    // Bar height as percentage of the base slot (independent of gap)
-    const barWidthPct = spec.barWidthPercent ?? 80;
-    const fullBarH = Math.max(1, baseSlotH * (barWidthPct / 100));
-
-    // Bar gap: additional spacing between bars
+    // Slot = vertical space per category
     const gapPercent = spec.barGap ?? 0;
     const totalGapH = chartH * (gapPercent / 100);
     const gapPerSlot = data.length > 1 ? totalGapH / (data.length + 1) : totalGapH / 2;
     const slotH = data.length > 1
         ? (chartH - totalGapH) / data.length
         : chartH - totalGapH;
+    const barWidthPct = spec.barWidthPercent ?? 80;
+    const fullBarH = Math.max(1, slotH * (barWidthPct / 100));
     const barInsetY = (slotH - fullBarH) / 2;
 
     const baseFontSize = spec.fontSize ?? 12;
