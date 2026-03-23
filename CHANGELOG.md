@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 ### Improved
 - **Сохранение кастомных текстов при Update**: если пользователь вручную переименовал labels/values/title в Penpot, при Update Chart эти изменения теперь сохраняются
 - **Resize → Refit**: при изменении размера группы чарта в Penpot, Update Chart перерисовывает содержимое под новые размеры (вместо деформации текста и элементов)
+- **Chart area expansion**: когда Labels/Values/Grid Values выключены, область графика расширяется до границ группы (меньше пустого пространства)
 
 ## [1.9.4] — 2026-03-23
 

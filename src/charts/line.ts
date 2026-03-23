@@ -25,11 +25,12 @@ export function buildLineChart(spec: ChartSpec): ChartOp[] {
     const seriesCount = isMulti ? Math.max(...data.map(dp => dp.values?.length ?? 1)) : 1;
     const seriesNames = spec.seriesNames ?? [];
 
-    const padding = 24;
+    const padding = (!showLabels && !showValues && !title) ? 8 : 24;
     const titleHeight = title ? 40 : 0;
     const labelHeight = showLabels ? 28 : 0;
     const legendHeight = (spec.showLegend && isMulti && seriesCount > 1) ? 28 : 0;
-    const axisWidth = 40;
+    const showGridValues = spec.showGridValues !== false;
+    const axisWidth = showGridValues ? 40 : 4;
 
     const chartX = padding + axisWidth;
     const chartY = titleHeight + padding;

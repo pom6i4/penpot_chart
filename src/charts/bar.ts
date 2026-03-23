@@ -15,11 +15,12 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
     const barMode = spec.barMode ?? "single";
     const seriesCount = (barMode !== "single" && data[0]?.values) ? data[0].values.length : 1;
 
-    const padding = 24;
+    const padding = (!showLabels && !showValues && !title) ? 8 : 24;
     const titleHeight = title ? 40 : 0;
     const labelHeight = showLabels ? 28 : 0;
     const legendHeight = (spec.showLegend && barMode !== "single" && seriesCount > 1) ? 28 : 0;
-    const axisWidth = 40;
+    const showGridValues = spec.showGridValues !== false;
+    const axisWidth = showGridValues ? 40 : 4;
 
     const chartX = padding + axisWidth;
     const chartY = titleHeight + padding;
