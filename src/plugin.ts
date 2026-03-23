@@ -255,17 +255,13 @@ penpot.ui.onMessage<PluginMessage>((message) => {
 
             const ops = buildFromSpec(spec);
             const isUpdate = message.kind === "update";
-            const result = executeOps(ops, spec.width, spec.height, spec.title || spec.type, spec.fontFamily, spec.fontWeight, overrideX, isUpdate);
+            const result = executeOps(ops, spec.width, spec.height, spec.title || spec.type, spec.fontFamily, spec.fontWeight, overrideX, overrideY, isUpdate);
 
             // Store spec on the created group for future editing
             if (result.group) {
                 result.group.setPluginData("chart-spec", JSON.stringify(spec));
-                result.group.setPluginData("chart-version", "1.9.3");
+                result.group.setPluginData("chart-version", "1.9.4");
 
-                // Restore position
-                if (overrideY !== undefined) {
-                    result.group.y = overrideY;
-                }
 
                 // Restore rotation
                 if (oldRotation !== undefined) {
@@ -410,29 +406,35 @@ penpot.ui.onMessage<PluginMessage>((message) => {
  * Execute chart operations against the Penpot API.
  * Creates a board (frame) containing all chart elements.
  */
-function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: string, fontId?: string, specFontWeight?: string, overrideX?: number, isUpdate?: boolean): { count: number; group: any } {
+function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: string, fontId?: string, specFontWeight?: string, overrideX?: number, overrideY?: number, isUpdate?: boolean): { count: number; group: any } {
     const page = penpot.currentPage;
     if (!page) return { count: 0, group: null };
 
-    // Find position for the new chart — offset to the right of existing content
+    // Find position for the new chart — center in current viewport
     let offsetX = 0;
+    let offsetY = 0;
     try {
-        const boards = page.findShapes({ type: "board" });
-        for (const b of boards) {
-            const right = (b.x || 0) + (b.width || 0);
-            if (right > offsetX) offsetX = right;
-        }
-        // Also check top-level groups
-        const groups = page.findShapes({ type: "group" });
-        for (const g of groups) {
-            const right = (g.x || 0) + (g.width || 0);
-            if (right > offsetX) offsetX = right;
-        }
-        if (offsetX > 0) offsetX += 100;
+        const vc = penpot.viewport.center;
+        offsetX = vc.x - chartW / 2;
+        offsetY = vc.y - chartH / 2;
     } catch (_) {
-        // Fallback: place at origin
+        // Fallback: offset to right of existing content
+        try {
+            const boards = page.findShapes({ type: "board" });
+            for (const b of boards) {
+                const right = (b.x || 0) + (b.width || 0);
+                if (right > offsetX) offsetX = right;
+            }
+            const groups = page.findShapes({ type: "group" });
+            for (const g of groups) {
+                const right = (g.x || 0) + (g.width || 0);
+                if (right > offsetX) offsetX = right;
+            }
+            if (offsetX > 0) offsetX += 100;
+        } catch (_) {}
     }
     if (overrideX !== undefined) offsetX = overrideX;
+    if (overrideY !== undefined) offsetY = overrideY;
 
     // Create chart elements, bucket by group
     const groupBuckets: Map<string, any[]> = new Map();
@@ -444,7 +446,7 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
         if (boundingRect) {
             boundingRect.name = "Bounds";
             boundingRect.x = offsetX;
-            boundingRect.y = 0;
+            boundingRect.y = offsetY;
             boundingRect.resize(chartW, chartH);
             boundingRect.fills = [{ fillColor: "#000000", fillOpacity: 0 }];
             boundingRect.opacity = 0;
@@ -461,7 +463,7 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
                     if (shape) {
                         shape.name = op.name;
                         shape.x = offsetX + op.x;
-                        shape.y = op.y;
+                        shape.y = offsetY + op.y;
                     }
                     break;
                 }
@@ -471,7 +473,7 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
                     if (shape) {
                         shape.name = op.name;
                         shape.x = offsetX + op.x;
-                        shape.y = op.y;
+                        shape.y = offsetY + op.y;
                         // Use fixed width for center/right aligned text so alignment works
                         if (op.align && op.align !== "left") {
                             shape.growType = "fixed";
@@ -521,7 +523,7 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
                     if (shape) {
                         shape.name = op.name;
                         shape.x = offsetX + op.x;
-                        shape.y = op.y;
+                        shape.y = offsetY + op.y;
                         shape.resize(op.width, op.height);
                         shape.fills = [{ fillColor: op.fill, fillOpacity: 1 }];
                         if (op.cornerRadius != null) shape.borderRadius = op.cornerRadius;

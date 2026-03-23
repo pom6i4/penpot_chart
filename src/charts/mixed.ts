@@ -19,7 +19,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
     const padding = 24;
     const titleHeight = title ? 40 : 0;
     const labelHeight = showLabels ? 28 : 0;
-    const legendHeight = seriesCount > 1 ? 28 : 0;
+    const legendHeight = (spec.showLegend && seriesCount > 1) ? 28 : 0;
     const axisWidth = 40;
 
     const chartX = padding + axisWidth;
@@ -70,7 +70,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
                 if (showGridValues) {
                     ops.push({ kind: "create_text", text: String(val), x: padding, y: y - 7, width: axisWidth - 6, height: 14, fontSize: 10, color: "#999999", align: "right", name: `Y-axis: ${val}`, group: "Grid" });
                 }
-                if (i > 0) {
+                if (i > 0 || hLines <= 2) {
                     ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}`, group: "Grid" });
                 }
             }
@@ -237,7 +237,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
     }
 
     // ─── Legend ────────────────────────
-    if (seriesCount > 1) {
+    if (spec.showLegend && seriesCount > 1) {
         const legendY = height - padding - legendHeight + 4;
         const legendItemW = 80;
         for (let s = 0; s < seriesCount; s++) {

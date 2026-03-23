@@ -18,7 +18,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
     const padding = 24;
     const titleHeight = title ? 40 : 0;
     const labelHeight = showLabels ? 28 : 0;
-    const legendHeight = (barMode !== "single" && seriesCount > 1) ? 28 : 0;
+    const legendHeight = (spec.showLegend && barMode !== "single" && seriesCount > 1) ? 28 : 0;
     const axisWidth = 40;
 
     const chartX = padding + axisWidth;
@@ -91,7 +91,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                 if (showGridValues) {
                     ops.push({ kind: "create_text", text: String(val), x: padding, y: y - 7, width: axisWidth - 6, height: 14, fontSize: 10, color: "#999999", align: "right", name: `Y-axis: ${val}`, group: "Grid" });
                 }
-                if (i > 0) {
+                if (i > 0 || hLines <= 2) {
                     ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}`, group: "Grid" });
                 }
             }
@@ -433,7 +433,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
     }
 
     // ─── Legend for multi-series ────────────────────────────────
-    if (barMode !== "single" && seriesCount > 1) {
+    if (spec.showLegend && barMode !== "single" && seriesCount > 1) {
         const legendY = height - padding - legendHeight + 4;
         const legendItemW = 80;
         const legendStartX = chartX;
@@ -492,7 +492,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
     const padding = 24;
     const titleHeight = title ? 40 : 0;
     const labelWidth = showLabels ? 70 : 0;  // left side for labels
-    const legendHeight = (barMode !== "single" && seriesCount > 1) ? 28 : 0;
+    const legendHeight = (spec.showLegend && barMode !== "single" && seriesCount > 1) ? 28 : 0;
     const axisHeight = 24;  // bottom for X-axis values
 
     const chartX = padding + labelWidth;
@@ -781,7 +781,7 @@ export function buildHorizontalBarChart(spec: ChartSpec): ChartOp[] {
     }
 
     // ─── Legend ────────────────────────────────
-    if (barMode !== "single" && seriesCount > 1) {
+    if (spec.showLegend && barMode !== "single" && seriesCount > 1) {
         const legendY = height - padding - legendHeight + 4;
         const legendItemW = 80;
         const legendStartX = chartX;

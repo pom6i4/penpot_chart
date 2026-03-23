@@ -28,7 +28,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
     const padding = 24;
     const titleHeight = title ? 40 : 0;
     const labelHeight = showLabels ? 28 : 0;
-    const legendHeight = (isMulti && seriesCount > 1) ? 28 : 0;
+    const legendHeight = (spec.showLegend && isMulti && seriesCount > 1) ? 28 : 0;
     const axisWidth = 40;
 
     const chartX = padding + axisWidth;
@@ -105,7 +105,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
                         group: "Grid",
                     });
                 }
-                if (i > 0) {
+                if (i > 0 || hLines <= 2) {
                     ops.push({
                         kind: "create_rect",
                         x: chartX, y,
@@ -287,7 +287,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
     });
 
     // ─── Legend ────────────────────────────
-    if (isMulti && seriesCount > 1) {
+    if (spec.showLegend && isMulti && seriesCount > 1) {
         const legendY = height - padding - legendHeight + 4;
         const legendItemW = 80;
         for (let s = 0; s < seriesCount; s++) {

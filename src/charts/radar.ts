@@ -19,7 +19,7 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
 
     const padding = 24;
     const titleHeight = title ? 40 : 0;
-    const legendHeight = (isMulti && seriesCount > 1) ? 28 : 0;
+    const legendHeight = (spec.showLegend && isMulti && seriesCount > 1) ? 28 : 0;
 
     const chartSize = Math.min(width, height - titleHeight - legendHeight) - padding * 2;
     const cx = width / 2;
@@ -206,7 +206,7 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
     }
 
     // ─── Legend ────────────────────────────
-    if (isMulti && seriesCount > 1) {
+    if (spec.showLegend && isMulti && seriesCount > 1) {
         const legendY = height - padding - legendHeight + 4;
         const legendItemW = 80;
         const axisWidth = 40;
