@@ -106,7 +106,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
                         group: "Grid",
                     });
                 }
-                if (i > 0 || hLines <= 2) {
+                if (i > 0) {
                     ops.push({
                         kind: "create_rect",
                         x: chartX, y,
@@ -134,6 +134,10 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
             }
         }
     }
+
+    // Always draw baselines at zero (bottom + left of chart)
+    ops.push({ kind: "create_rect", x: chartX, y: chartY + chartH, width: chartW, height: 1, fill: spec.gridColor || "#888888", name: "Baseline H", group: "Grid" });
+    ops.push({ kind: "create_rect", x: chartX, y: chartY, width: 1, height: chartH, fill: spec.gridColor || "#888888", name: "Baseline V", group: "Grid" });
 
     // ─── Pre-compute cumulative stacks if stacked ────
     // cumulativeAtIndex[i] = array of cumulative Y values per data point at each series level

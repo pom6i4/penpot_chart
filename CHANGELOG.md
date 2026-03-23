@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.10.3] — 2026-03-23
+
+### Fixed
+- Always-present baseline (zero line) at bottom of all chart types (bar, line, area, mixed, scatter)
+- Group Size slider CSS class fixed for proper styling
+
 ## [1.10.2] — 2026-03-23
 
 ### Added

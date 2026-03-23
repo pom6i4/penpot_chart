@@ -71,7 +71,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
                 if (showGridValues) {
                     ops.push({ kind: "create_text", text: String(val), x: padding, y: y - 7, width: axisWidth - 6, height: 14, fontSize: 10, color: "#999999", align: "right", name: `Y-axis: ${val}`, group: "Grid" });
                 }
-                if (i > 0 || hLines <= 2) {
+                if (i > 0) {
                     ops.push({ kind: "create_rect", x: chartX, y, width: chartW, height: 1, fill: gridColor, name: `HGrid ${i}`, group: "Grid" });
                 }
             }
@@ -83,6 +83,10 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
             }
         }
     }
+
+    // Always draw baselines at zero (bottom + left of chart)
+    ops.push({ kind: "create_rect", x: chartX, y: chartY + chartH, width: chartW, height: 1, fill: spec.gridColor || "#888888", name: "Baseline H", group: "Grid" });
+    ops.push({ kind: "create_rect", x: chartX, y: chartY, width: 1, height: chartH, fill: spec.gridColor || "#888888", name: "Baseline V", group: "Grid" });
 
     // ─── Series 0: Bars ────────────────────────
     const barColor = getColor(palette, 0);
