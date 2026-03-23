@@ -116,9 +116,10 @@ penpot.ui.onMessage<PluginMessage>((message) => {
             let oldExports: any[] | undefined;
             let oldGrids: any[] | undefined;
             const hiddenSubGroups: Set<string> = new Set();
-            // Text element overrides: name → {dx, dy, fontId, fontFamily, fontWeight, fontSize, fillColor}
-            const textOverrides: Map<string, { dx: number; dy: number; fontId?: string; fontFamily?: string; fontWeight?: string; fontSize?: number; fillColor?: string }> = new Map();
+            // Text element overrides: name → {dx, dy, fontId, fontFamily, fontWeight, fontSize, fillColor, text}
+            const textOverrides: Map<string, { dx: number; dy: number; fontId?: string; fontFamily?: string; fontWeight?: string; fontSize?: number; fillColor?: string; text?: string }> = new Map();
             let oldDataCount = -1; // number of data points in old chart
+            let oldSpecData: any = null; // old spec for text comparison
 
             // If updating, capture state from old group before deleting
             if (message.kind === "update" && message.groupId) {
@@ -199,10 +200,11 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                             }
                         } catch (_) {}
 
-                        // Read old data count from spec
+                        // Read old spec (for data count and text comparison)
                         try {
                             const oldSpec = JSON.parse(oldGroup.getPluginData("chart-spec") || "{}");
                             if (oldSpec.data?.length) oldDataCount = oldSpec.data.length;
+                            oldSpecData = oldSpec;
                         } catch (_) {}
 
                         // Capture hidden sub-groups and text element positions/fonts
@@ -225,6 +227,11 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                                         const dx = (child.x || 0) - groupX;
                                         const dy = (child.y || 0) - groupY;
                                         const override: any = { dx, dy };
+                                        // Capture text content
+                                        try {
+                                            const txt = child.characters ?? child.plainText ?? "";
+                                            if (txt) override.text = txt;
+                                        } catch (_) {}
                                         try {
                                             const range = child.getRange(0, 1);
                                             if (range) {
@@ -329,7 +336,7 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                             if (child.name && hiddenSubGroups.has(child.name)) {
                                 child.hidden = true;
                             }
-                            // Restore text position and font (ONLY if data count unchanged)
+                            // Restore text position, font, and content (ONLY if data count unchanged)
                             if (child.type === "text" && child.name && oldDataCount === spec.data.length) {
                                 const key = prefix ? `${prefix}/${child.name}` : child.name;
                                 const saved = textOverrides.get(key);
@@ -337,6 +344,38 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                                     // Restore position (apply saved offset from group origin)
                                     child.x = newGroupX + saved.dx;
                                     child.y = newGroupY + saved.dy;
+
+                                    // Restore custom text content if user edited it in Penpot
+                                    try {
+                                        if (saved.text) {
+                                            const autoText = child.characters || child.plainText || "";
+                                            // Determine expected text from old spec
+                                            let expectedOldText = autoText; // fallback: assume unchanged
+                                            if (oldSpecData) {
+                                                // Extract expected text based on element name pattern
+                                                const name = child.name || "";
+                                                const labelMatch = name.match(/^Label: (.+)$/);
+                                                const valueMatch = name.match(/^Value: (.+)$/);
+                                                const titleMatch = name === "Title";
+                                                if (labelMatch) {
+                                                    const dpName = labelMatch[1];
+                                                    const oldDp = oldSpecData.data?.find((d: any) => d.label === dpName);
+                                                    if (oldDp) expectedOldText = oldDp.label;
+                                                } else if (valueMatch) {
+                                                    const dpName = valueMatch[1].split("/")[0]; // handle "A/S1" format
+                                                    const oldDp = oldSpecData.data?.find((d: any) => d.label === dpName);
+                                                    if (oldDp) expectedOldText = String(oldDp.value);
+                                                } else if (titleMatch) {
+                                                    expectedOldText = oldSpecData.title || "";
+                                                }
+                                            }
+                                            // If user changed text (saved != expected from old spec), preserve user's text
+                                            if (saved.text !== expectedOldText && saved.text !== autoText) {
+                                                child.characters = saved.text;
+                                            }
+                                        }
+                                    } catch (_) {}
+
                                     // Restore font if changed by user
                                     try {
                                         const text = child.characters || child.plainText || "";

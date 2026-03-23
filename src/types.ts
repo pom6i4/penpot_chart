@@ -36,7 +36,7 @@ export interface ChartSpec {
     barGap: number;           // gap between bars as % of chart width (0–100)
     barCornerRadius: number;  // bar corner radius in px (0–999)
     barWidthPercent: number;  // bar width as % of available slot (10–100)
-    barMode: "single" | "stacked" | "grouped";  // bar chart sub-type
+    barMode: "single" | "stacked" | "grouped" | "stacked-grouped";  // bar chart sub-type
     floatingBar: boolean;                        // floating/range bar mode (#43)
     seriesNames: string[];    // column headers for multi-series
     // Line/Area/Radar shared

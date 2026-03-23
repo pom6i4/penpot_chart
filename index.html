@@ -110,6 +110,22 @@
       <textarea id="paste-area" class="paste-area" style="display:none" placeholder="Paste CSV or JSON data here…"
         rows="4"></textarea>
       <button id="btn-parse" class="btn btn-sm btn-parse" style="display:none">Parse</button>
+      <div id="csv-preview" class="csv-preview" style="display:none">
+        <div class="csv-preview-header">
+          <span class="csv-preview-title">Preview</span>
+          <span id="csv-preview-count" class="header-badge">0 rows</span>
+        </div>
+        <div class="csv-preview-table-wrap">
+          <table class="data-table csv-table">
+            <thead id="csv-preview-thead"></thead>
+            <tbody id="csv-preview-tbody"></tbody>
+          </table>
+        </div>
+        <div class="csv-preview-actions">
+          <button id="csv-apply" class="btn btn-sm btn-generate" style="font-size:11px;padding:4px 12px">Apply</button>
+          <button id="csv-cancel" class="btn btn-sm" style="font-size:11px;padding:4px 12px">Cancel</button>
+        </div>
+      </div>
     </section>
     <!-- ─── Shape (per chart type) ───────────────── -->
     <details class="accordion design-ctrl" data-charts="donut">
@@ -139,6 +155,7 @@
             <option value="single">Single</option>
             <option value="stacked">Stacked</option>
             <option value="grouped">Grouped</option>
+            <option value="stacked-grouped">Stacked+Grouped</option>
           </select>
         </div>
         <div class="slider-field">

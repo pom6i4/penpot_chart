@@ -365,6 +365,115 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
             }
         });
 
+    } else if (barMode === "stacked-grouped" && seriesCount > 1) {
+        // STACKED-GROUPED: series divided into groups of 2, groups side-by-side, stacked within
+        const stackGroupSize = 2; // number of series per stacked group
+        const numStackGroups = Math.ceil(seriesCount / stackGroupSize);
+        const subBarGap = 2;
+        const subBarWidth = Math.max(1, (fullBarWidth - subBarGap * (numStackGroups - 1)) / numStackGroups);
+
+        data.forEach((dp, catIdx) => {
+            const values = dp.values ?? [dp.value];
+            const barXStart = chartX + gapPerSlot + catIdx * (slotWidth + gapPerSlot) + barInsetX;
+
+            for (let g = 0; g < numStackGroups; g++) {
+                const groupX = barXStart + g * (subBarWidth + subBarGap);
+                let cumY = chartY + chartH; // stack bottom
+
+                // Stack series within this group
+                const startSeries = g * stackGroupSize;
+                const endSeries = Math.min(startSeries + stackGroupSize, seriesCount);
+                let groupTotal = 0;
+
+                for (let serIdx = startSeries; serIdx < endSeries; serIdx++) {
+                    const val = values[serIdx] ?? 0;
+                    if (val <= 0) continue;
+                    groupTotal += val;
+                    const segH = scale(val, 0, maxVal, 0, chartH);
+                    const segY = cumY - segH;
+                    const color = getColor(palette, serIdx);
+
+                    const isBottom = serIdx === startSeries || cumY === chartY + chartH;
+                    const isTop = serIdx === endSeries - 1 ||
+                        (values.slice(serIdx + 1, endSeries).every(v => (v ?? 0) <= 0));
+
+                    const barCornerPct = spec.barCornerRadius ?? 5;
+                    const maxBarCorner = Math.min(subBarWidth, segH) / 2;
+                    const r = Math.round(maxBarCorner * (barCornerPct / 100));
+
+                    const rectOp: any = {
+                        kind: "create_rect",
+                        x: groupX,
+                        y: segY,
+                        width: subBarWidth,
+                        height: segH,
+                        fill: color,
+                        cornerRadius: 0,
+                        strokeColor: strokeW > 0 ? strokeCol : undefined,
+                        strokeWidth: strokeW > 0 ? strokeW : undefined,
+                        name: `Bar: ${dp.label} / ${seriesNames[serIdx] || `S${serIdx + 1}`}`,
+                        group: "Bars",
+                    };
+
+                    if (r > 0) {
+                        if (isTop) {
+                            rectOp.borderRadiusTopLeft = r;
+                            rectOp.borderRadiusTopRight = r;
+                            rectOp.borderRadiusBottomLeft = 0;
+                            rectOp.borderRadiusBottomRight = 0;
+                        }
+                        if (isBottom) {
+                            rectOp.borderRadiusBottomLeft = r;
+                            rectOp.borderRadiusBottomRight = r;
+                            if (!isTop) {
+                                rectOp.borderRadiusTopLeft = 0;
+                                rectOp.borderRadiusTopRight = 0;
+                            }
+                        }
+                    }
+
+                    ops.push(rectOp);
+                    cumY = segY;
+                }
+
+                // Group total value on top
+                if (showValues && groupTotal > 0) {
+                    const totalH = scale(groupTotal, 0, maxVal, 0, chartH);
+                    ops.push({
+                        kind: "create_text",
+                        text: String(groupTotal),
+                        x: groupX - 2,
+                        y: chartY + chartH - totalH - 16,
+                        width: subBarWidth + 4,
+                        height: 14,
+                        fontSize: Math.min(9, subBarWidth > 20 ? 9 : 7),
+                        fontWeight: userFontWeight,
+                        color: "#555555",
+                        align: "center",
+                        name: `Value: ${dp.label}/G${g + 1}`,
+                        group: "Values",
+                    });
+                }
+            }
+
+            // Bottom label
+            if (showLabels) {
+                ops.push({
+                    kind: "create_text",
+                    text: dp.label,
+                    x: barXStart - 4,
+                    y: chartY + chartH + 6,
+                    width: fullBarWidth + 8,
+                    height: 20,
+                    fontSize: 10,
+                    color: "#777777",
+                    align: "center",
+                    name: `Label: ${dp.label}`,
+                    group: "Labels",
+                });
+            }
+        });
+
     } else {
         // SINGLE: original single-series bar chart (with negative value support)
         const zeroY = chartY + chartH - scale(0, minVal, maxVal, 0, chartH);

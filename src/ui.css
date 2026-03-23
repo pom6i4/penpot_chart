@@ -663,3 +663,49 @@ body {
   background: var(--border);
   border-radius: 2px;
 }
+
+/* ─── CSV Preview ─────────────────────────────── */
+
+.csv-preview {
+  margin-top: 4px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg-surface);
+  overflow: hidden;
+}
+
+.csv-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  background: var(--accent-bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.csv-preview-title {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--accent);
+}
+
+.csv-preview-table-wrap {
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.csv-table td {
+  font-size: 11px;
+  padding: 3px 6px;
+  color: var(--text);
+}
+
+.csv-preview-actions {
+  display: flex;
+  gap: 6px;
+  padding: 6px 8px;
+  border-top: 1px solid var(--border);
+  justify-content: flex-end;
+}

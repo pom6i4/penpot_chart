@@ -2,6 +2,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.10.0] — 2026-03-23
+
+### Added
+- **Stacked+Grouped bar mode**: новый режим для Bar — серии делятся на группы по 2, группы стоят рядом (как Grouped), а внутри каждой группы серии суммируются (как Stacked)
+- **CSV Table Preview**: при вставке CSV-данных показывается превью-таблица с кнопками Apply/Cancel (вместо слепой автоматической вставки)
+
+### Improved
+- **Сохранение кастомных текстов при Update**: если пользователь вручную переименовал labels/values/title в Penpot, при Update Chart эти изменения теперь сохраняются
+
 ## [1.9.4] — 2026-03-23
 
 ### Fixed

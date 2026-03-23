@@ -162,18 +162,85 @@ function init() {
         setTimeout(() => doParse(), 50); // small delay for paste value to populate
     });
 
+    // Pending CSV data (shown in preview, applied on confirm)
+    let pendingCsvData: DataPoint[] = [];
+    let pendingCsvSeriesNames: string[] = [];
+
     function doParse() {
         const area = $("paste-area") as HTMLTextAreaElement;
         const parsed = parseData(area.value);
         if (parsed.data.length > 0) {
-            currentData = parsed.data;
-            if (parsed.seriesNames) currentSeriesNames = parsed.seriesNames;
-            renderDataTable();
+            pendingCsvData = parsed.data;
+            pendingCsvSeriesNames = parsed.seriesNames ?? [];
+            renderCsvPreview(parsed);
             area.style.display = "none";
             $("btn-parse").style.display = "none";
-            area.value = "";
         }
     }
+
+    function renderCsvPreview(parsed: ParseResult) {
+        const preview = $("csv-preview");
+        const thead = $("csv-preview-thead") as HTMLTableSectionElement;
+        const tbody = $("csv-preview-tbody") as HTMLTableSectionElement;
+        const count = $("csv-preview-count");
+
+        thead.innerHTML = "";
+        tbody.innerHTML = "";
+
+        const isMulti = parsed.data.some(dp => dp.values && dp.values.length > 1);
+        const seriesCount = isMulti ? Math.max(...parsed.data.map(dp => dp.values?.length ?? 1)) : 1;
+
+        // Header
+        const hr = document.createElement("tr");
+        hr.innerHTML = `<th>Label</th>`;
+        if (isMulti) {
+            for (let s = 0; s < seriesCount; s++) {
+                hr.innerHTML += `<th>${parsed.seriesNames?.[s] || `S${s + 1}`}</th>`;
+            }
+        } else {
+            hr.innerHTML += `<th>Value</th>`;
+        }
+        thead.appendChild(hr);
+
+        // Rows
+        parsed.data.forEach((dp) => {
+            const tr = document.createElement("tr");
+            let cells = `<td>${dp.label}</td>`;
+            if (isMulti && dp.values) {
+                for (let s = 0; s < seriesCount; s++) {
+                    cells += `<td>${dp.values[s] ?? 0}</td>`;
+                }
+            } else {
+                cells += `<td>${dp.value}</td>`;
+            }
+            tr.innerHTML = cells;
+            tbody.appendChild(tr);
+        });
+
+        count.textContent = `${parsed.data.length} rows`;
+        preview.style.display = "block";
+    }
+
+    // CSV Preview: Apply
+    $("csv-apply").addEventListener("click", () => {
+        if (pendingCsvData.length > 0) {
+            currentData = pendingCsvData;
+            currentSeriesNames = pendingCsvSeriesNames;
+            renderDataTable();
+            pendingCsvData = [];
+            pendingCsvSeriesNames = [];
+        }
+        $("csv-preview").style.display = "none";
+        ($("paste-area") as HTMLTextAreaElement).value = "";
+    });
+
+    // CSV Preview: Cancel
+    $("csv-cancel").addEventListener("click", () => {
+        $("csv-preview").style.display = "none";
+        pendingCsvData = [];
+        pendingCsvSeriesNames = [];
+        ($("paste-area") as HTMLTextAreaElement).value = "";
+    });
 
     $("btn-add-row").addEventListener("click", () => {
         const ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -455,16 +522,16 @@ function renderDataTable() {
         });
     });
 
-    // CSV paste handler on tbody (#34)
+    // CSV paste handler on tbody (#34) — shows preview
     tbody.onpaste = (e: ClipboardEvent) => {
         const text = e.clipboardData?.getData("text");
         if (text && (text.includes("\t") || text.includes(",") || text.includes(";"))) {
             e.preventDefault();
             const parsed = parseData(text);
             if (parsed.data.length > 0) {
-                currentData = parsed.data;
-                if (parsed.seriesNames) currentSeriesNames = parsed.seriesNames;
-                renderDataTable();
+                pendingCsvData = parsed.data;
+                pendingCsvSeriesNames = parsed.seriesNames ?? [];
+                renderCsvPreview(parsed);
             }
         }
     };
@@ -843,7 +910,7 @@ function generate() {
 
         barCornerRadius: Number(($("opt-barcorner") as HTMLInputElement).value ?? 5),
         barWidthPercent: Number(($("opt-barwidth") as HTMLInputElement).value) || 80,
-        barMode: (($("opt-barmode") as HTMLSelectElement)?.value || "single") as "single" | "stacked" | "grouped",
+        barMode: (($("opt-barmode") as HTMLSelectElement)?.value || "single") as "single" | "stacked" | "grouped" | "stacked-grouped",
         seriesNames: [...currentSeriesNames],
         barGap: 0,
         segmentGap: 0,
