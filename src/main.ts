@@ -46,19 +46,23 @@ const $$ = (sel: string) => document.querySelectorAll(sel);
 function updateSeriesButtons(type: ChartType, barMode?: string) {
     const addBtn = document.getElementById("btn-add-series");
     const rmBtn = document.getElementById("btn-remove-series");
+    const groupSizeField = document.getElementById("field-stackgroupsize");
     let show = false;
     let label = "Series";
+
+    // Determine bar mode once if type is bar
+    const mode = (type === "bar") ? (barMode ?? ($("opt-barmode") as HTMLSelectElement)?.value ?? "single") : "single";
 
     if (type === "line" || type === "area" || type === "radar" || type === "mixed" || type === "scatter") {
         show = true;
     } else if (type === "bar") {
-        const mode = barMode ?? ($("opt-barmode") as HTMLSelectElement)?.value ?? "single";
         show = mode !== "single";
         if (mode === "stacked") label = "Stack";
     }
 
     if (addBtn) { addBtn.style.display = show ? "" : "none"; addBtn.textContent = `+ ${label}`; }
     if (rmBtn)  { rmBtn.style.display  = show ? "" : "none"; rmBtn.textContent  = `− ${label}`; }
+    if (groupSizeField) groupSizeField.style.display = (type === "bar" && mode === "stacked-grouped") ? "" : "none";
 }
 
 function init() {
@@ -312,6 +316,7 @@ function init() {
         ["opt-barwidth", "val-barwidth", "%"],
         ["opt-bargap", "val-bargap", "%"],
         ["opt-barcorner", "val-barcorner", "%"],
+        ["opt-stackgroupsize", "val-stackgroupsize", ""],
         ["opt-linewidth-line", "val-linewidth-line", "px"],
         ["opt-linewidth-area", "val-linewidth-area", "px"],
         ["opt-linewidth-radar", "val-linewidth-radar", "px"],
@@ -778,6 +783,10 @@ function populateUIFromSpec(spec: ChartSpec) {
     barGapSlider.value = String(spec.barGap ?? 0);
     $("val-bargap").textContent = barGapSlider.value + "%";
 
+    const stackGroupSlider = $("opt-stackgroupsize") as HTMLInputElement;
+    stackGroupSlider.value = String(spec.stackGroupSize ?? 2);
+    $("val-stackgroupsize").textContent = stackGroupSlider.value;
+
     // Design sliders — per-chart-type controls
     for (const suffix of ["line", "area", "radar", "mixed"]) {
         const lw = document.getElementById(`opt-linewidth-${suffix}`) as HTMLInputElement;
@@ -928,6 +937,7 @@ function generate() {
         barMode: (($("opt-barmode") as HTMLSelectElement)?.value || "single") as "single" | "stacked" | "grouped" | "stacked-grouped",
         seriesNames: [...currentSeriesNames],
         barGap: Number(($("opt-bargap") as HTMLInputElement).value) || 0,
+        stackGroupSize: Number(($("opt-stackgroupsize") as HTMLInputElement).value) || 2,
         segmentGap: 0,
         lineWidth: Number((document.getElementById(`opt-linewidth-${currentType}`) as HTMLInputElement)?.value ?? 2.5),
         pointSize: Number((document.getElementById(`opt-pointsize-${currentType}`) as HTMLInputElement)?.value ?? 4),

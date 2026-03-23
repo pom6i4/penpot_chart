@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.10.2] — 2026-03-23
+
+### Added
+- Group Size slider for Stacked+Grouped mode — control how many series stack per group (default 2)
+
 ## [1.10.1] — 2026-03-23
 
 ### Fixed

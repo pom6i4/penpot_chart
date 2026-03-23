@@ -368,7 +368,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
 
     } else if (barMode === "stacked-grouped" && seriesCount > 1) {
         // STACKED-GROUPED: series divided into groups of 2, groups side-by-side, stacked within
-        const stackGroupSize = 2; // number of series per stacked group
+        const stackGroupSize = spec.stackGroupSize ?? 2; // series per stacked group
         const numStackGroups = Math.ceil(seriesCount / stackGroupSize);
         const subBarGap = 2;
         const subBarWidth = Math.max(1, (fullBarWidth - subBarGap * (numStackGroups - 1)) / numStackGroups);
