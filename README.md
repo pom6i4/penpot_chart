@@ -3,7 +3,7 @@
 > Create beautiful, fully editable charts directly on your Penpot canvas.
 
 ![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-1.9.2-green)
+![Version](https://img.shields.io/badge/version-1.10.3-green)
 ![Penpot](https://img.shields.io/badge/Penpot-plugin-teal)
 
 ## Features
@@ -119,8 +119,10 @@ Vertical bar chart with labels, values, and optional grid. Supports single, stac
 
 | Control | Range | Description |
 |---------|-------|-------------|
-| Mode | Single / Stacked / Grouped | Bar chart sub-type (stacked = accumulated, grouped = side-by-side) |
+| Mode | Single / Stacked / Grouped / Stacked+Grouped | Bar chart sub-type |
+| Group Size | 2–10 | Series per stacked group (Stacked+Grouped only) |
 | Bar Width | 10–100% | Bar width (% of slot width) |
+| Bar Gap | 0–50% | Gap between bars |
 | Corner Radius | 0–100% | Bar corner rounding. 100% = pill shape |
 | Horizontal | on/off | Flip bars to horizontal orientation |
 | Floating | on/off | Floating bar mode |

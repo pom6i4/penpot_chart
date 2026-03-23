@@ -183,26 +183,28 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                             if (oldGroup.grids?.length > 0) oldGrids = oldGroup.grids;
                         } catch (_) {}
 
-                        // Capture scale: compare actual size vs spec size → adopt new dimensions
+                        // Read old spec (for data count, text comparison, and saved dimensions)
                         try {
-                            const origW = spec.width;
-                            const origH = spec.height;
-                            if (oldGroup.width && oldGroup.height && origW && origH) {
-                                const sx = oldGroup.width / origW;
-                                const sy = oldGroup.height / origH;
-                                // If user resized (>2% difference), adopt new dimensions for clean refit
+                            const oldSpec = JSON.parse(oldGroup.getPluginData("chart-spec") || "{}");
+                            if (oldSpec.data?.length) oldDataCount = oldSpec.data.length;
+                            oldSpecData = oldSpec;
+                        } catch (_) {}
+
+                        // Capture scale: compare actual canvas size vs SAVED spec size
+                        // If user manually resized the group in Penpot canvas → adopt canvas size (refit)
+                        // If user only changed W/H in plugin UI → honour the new UI values
+                        try {
+                            const savedW = oldSpecData?.width || spec.width;
+                            const savedH = oldSpecData?.height || spec.height;
+                            if (oldGroup.width && oldGroup.height && savedW && savedH) {
+                                const sx = oldGroup.width / savedW;
+                                const sy = oldGroup.height / savedH;
+                                // Only override if user physically resized on canvas (>2% diff from saved spec)
                                 if (Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02) {
                                     spec.width = Math.round(oldGroup.width);
                                     spec.height = Math.round(oldGroup.height);
                                 }
                             }
-                        } catch (_) {}
-
-                        // Read old spec (for data count and text comparison)
-                        try {
-                            const oldSpec = JSON.parse(oldGroup.getPluginData("chart-spec") || "{}");
-                            if (oldSpec.data?.length) oldDataCount = oldSpec.data.length;
-                            oldSpecData = oldSpec;
                         } catch (_) {}
 
                         // Capture hidden sub-groups and text element positions/fonts
