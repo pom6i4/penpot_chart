@@ -150,7 +150,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
     // ─── Render series (back to front for proper layering) ────
     for (let s = seriesCount - 1; s >= 0; s--) {
         const color = getColor(palette, s);
-        const sName = seriesNames[s] || (seriesCount > 1 ? `Series ${s + 1}` : "");
+        const sName = seriesNames[s] || (seriesCount > 1 ? `S${s + 1}` : "");
 
         let points: Array<{x: number; y: number}>;
         let bottomPoints: Array<{x: number; y: number}> | null = null;
@@ -303,7 +303,7 @@ export function buildAreaChart(spec: ChartSpec): ChartOp[] {
             });
             ops.push({
                 kind: "create_text",
-                text: seriesNames[s] || `Series ${s + 1}`,
+                text: seriesNames[s] || `S${s + 1}`,
                 x: lx + 14, y: legendY + 2,
                 width: legendItemW - 18, height: 16,
                 fontSize: 10, color: "#666666",

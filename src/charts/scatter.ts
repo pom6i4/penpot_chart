@@ -86,7 +86,7 @@ export function buildScatterChart(spec: ChartSpec): ChartOp[] {
     // ─── Dots ────────────────────────────
     for (let s = 0; s < seriesCount; s++) {
         const color = getColor(palette, s);
-        const sName = seriesNames[s] || (seriesCount > 1 ? `Series ${s + 1}` : "");
+        const sName = seriesNames[s] || (seriesCount > 1 ? `S${s + 1}` : "");
 
         data.forEach((dp, i) => {
             const val = isMulti ? (dp.values?.[s] ?? 0) : dp.value;
@@ -173,7 +173,7 @@ export function buildScatterChart(spec: ChartSpec): ChartOp[] {
             });
             ops.push({
                 kind: "create_text",
-                text: seriesNames[s] || `Series ${s + 1}`,
+                text: seriesNames[s] || `S${s + 1}`,
                 x: lx + 16, y: legendY + 2,
                 width: legendItemW - 20, height: 16,
                 fontSize: 10, color: "#666666",

@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.10.1] — 2026-03-23
+
+### Fixed
+- Fallback series names changed from "Series N" to compact "SN" across all chart types
+- Context-aware series button labels: "+ Stack" / "− Stack" in Stacked mode, "+ Series" / "− Series" otherwise
+- Added "− Series" button to remove the last data series
+- Fixed − Series button not showing when + Series was visible
+
 ## [1.10.0] — 2026-03-23
 
 ### Added

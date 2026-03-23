@@ -142,7 +142,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
     // ─── Series 1+: Lines ────────────────────────
     for (let s = 1; s < seriesCount; s++) {
         const color = getColor(palette, s);
-        const sName = seriesNames[s] || `Series ${s + 1}`;
+        const sName = seriesNames[s] || `S${s + 1}`;
 
         const points = data.map((dp, i) => ({
             x: chartX + gapPerSlot + i * (slotW + gapPerSlot) + barInset + fullBarW / 2,
@@ -254,7 +254,7 @@ export function buildMixedChart(spec: ChartSpec): ChartOp[] {
             });
             ops.push({
                 kind: "create_text",
-                text: seriesNames[s] || `Series ${s + 1}`,
+                text: seriesNames[s] || `S${s + 1}`,
                 x: lx + 14, y: legendY + 2,
                 width: legendItemW - 18, height: 16,
                 fontSize: 10, color: "#666666",

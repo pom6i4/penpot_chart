@@ -42,6 +42,25 @@ function savePresets(presets: PaletteEntry[]) {
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 const $$ = (sel: string) => document.querySelectorAll(sel);
 
+/** Show/hide +/− Series buttons and update labels based on chart type and bar mode. */
+function updateSeriesButtons(type: ChartType, barMode?: string) {
+    const addBtn = document.getElementById("btn-add-series");
+    const rmBtn = document.getElementById("btn-remove-series");
+    let show = false;
+    let label = "Series";
+
+    if (type === "line" || type === "area" || type === "radar" || type === "mixed" || type === "scatter") {
+        show = true;
+    } else if (type === "bar") {
+        const mode = barMode ?? ($("opt-barmode") as HTMLSelectElement)?.value ?? "single";
+        show = mode !== "single";
+        if (mode === "stacked") label = "Stack";
+    }
+
+    if (addBtn) { addBtn.style.display = show ? "" : "none"; addBtn.textContent = `+ ${label}`; }
+    if (rmBtn)  { rmBtn.style.display  = show ? "" : "none"; rmBtn.textContent  = `− ${label}`; }
+}
+
 function init() {
     // Chart type buttons
     $$(".chart-type-btn").forEach((btn) => {
@@ -137,10 +156,7 @@ function init() {
     const barModeEl = document.getElementById("opt-barmode");
     if (barModeEl) {
         barModeEl.addEventListener("change", () => {
-            const mode = (barModeEl as HTMLSelectElement).value;
-            const show = mode !== "single";
-            const addSeriesBtn = document.getElementById("btn-add-series");
-            if (addSeriesBtn) addSeriesBtn.style.display = show ? "" : "none";
+            updateSeriesButtons(currentType);
         });
     }
 
@@ -264,6 +280,20 @@ function init() {
             if (!dp.values) dp.values = [dp.value];
             dp.values.push(Math.round(Math.random() * 50 + 10));
             dp.value = dp.values.reduce((s, v) => s + v, 0);
+        });
+        renderDataTable();
+    });
+
+    // − Series: removes the last column (series) from all data rows
+    $("btn-remove-series").addEventListener("click", () => {
+        const sc = currentData[0]?.values?.length ?? 1;
+        if (sc <= 1) return;  // keep at least 1 series
+        currentSeriesNames.pop();
+        currentData.forEach(dp => {
+            if (dp.values && dp.values.length > 1) {
+                dp.values.pop();
+                dp.value = dp.values.reduce((s, v) => s + v, 0);
+            }
         });
         renderDataTable();
     });
@@ -431,17 +461,8 @@ function updateDesignControls(type: ChartType) {
         }
     });
 
-    // Show + Series for line/area (always), bar (stacked/grouped only)
-    const addSeriesBtn = document.getElementById("btn-add-series");
-    if (type === "line" || type === "area" || type === "radar" || type === "mixed" || type === "scatter") {
-        if (addSeriesBtn) addSeriesBtn.style.display = "";
-    } else if (type === "bar") {
-        const barMode = ($("opt-barmode") as HTMLSelectElement)?.value || "single";
-        const show = barMode !== "single";
-        if (addSeriesBtn) addSeriesBtn.style.display = show ? "" : "none";
-    } else {
-        if (addSeriesBtn) addSeriesBtn.style.display = "none";
-    }
+    // Show + Series / + Stack for multi-series chart types
+    updateSeriesButtons(type);
 }
 
 function renderDataTable() {
@@ -741,19 +762,8 @@ function populateUIFromSpec(spec: ChartSpec) {
     const barModeSel = $("opt-barmode") as HTMLSelectElement;
     if (barModeSel) barModeSel.value = spec.barMode ?? "single";
 
-    // Show/hide + Series button based on chart type and mode
-    const addSeriesBtn2 = document.getElementById("btn-add-series");
-    if (addSeriesBtn2) {
-        const t = spec.type;
-        if (t === "line" || t === "area" || t === "radar" || t === "mixed" || t === "scatter") {
-            addSeriesBtn2.style.display = "";
-        } else if (t === "bar") {
-            const isMultiMode = spec.barMode && spec.barMode !== "single";
-            addSeriesBtn2.style.display = isMultiMode ? "" : "none";
-        } else {
-            addSeriesBtn2.style.display = "none";
-        }
-    }
+    // Show/hide + Series / + Stack buttons based on chart type and mode
+    updateSeriesButtons(spec.type, spec.barMode);
 
 
     const barWidthSlider = $("opt-barwidth") as HTMLInputElement;

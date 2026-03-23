@@ -223,7 +223,7 @@ export function buildRadarChart(spec: ChartSpec): ChartOp[] {
             });
             ops.push({
                 kind: "create_text",
-                text: seriesNames[s] || `Series ${s + 1}`,
+                text: seriesNames[s] || `S${s + 1}`,
                 x: lx + 14, y: legendY + 2,
                 width: legendItemW - 18, height: 16,
                 fontSize: 10, color: "#666666",
