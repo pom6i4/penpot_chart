@@ -1,10 +1,10 @@
 {
-    "name": "Penpot Chart v1.10.3",
-    "description": "Create beautiful charts: Bar, Donut, Line, Area, Radar — from your data or random samples",
-    "code": "https://design.polden.studio/plugins/chart/plugin.js",
-    "icon": "/plugins/chart/icon.svg",
-    "permissions": [
-        "content:read",
-        "content:write"
-    ]
+  "name": "Penpot Chart",
+  "description": "Create editable native charts (Donut, Bar, Line, Area, Radar, Mixed, Scatter) from manual, random, or CSV/JSON data.",
+  "code": "/plugin.js",
+  "icon": "/icon.png",
+  "permissions": [
+    "content:read",
+    "content:write"
+  ]
 }

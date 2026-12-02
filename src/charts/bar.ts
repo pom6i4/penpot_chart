@@ -295,6 +295,7 @@ export function buildBarChart(spec: ChartSpec): ChartOp[] {
                     color: "#777777",
                     align: "center",
                     name: `Label: ${dp.label}`,
+                    group: "Labels",
                 });
             }
         });

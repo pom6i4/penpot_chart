@@ -5,7 +5,7 @@
  * calls Penpot API to create native shapes on the canvas.
  */
 
-import type { PluginMessage } from "./types";
+import type { ChartSpec, PluginMessage } from "./types";
 import type { ChartOp } from "./charts/donut";
 import { buildDonutChart } from "./charts/donut";
 import { buildBarChart, buildHorizontalBarChart } from "./charts/bar";
@@ -15,12 +15,14 @@ import { buildRadarChart } from "./charts/radar";
 import { buildMixedChart } from "./charts/mixed";
 import { buildScatterChart } from "./charts/scatter";
 
+declare const __PLUGIN_BASE__: string;
+
 // Open the plugin UI panel
-// Use absolute URL so it works when deployed on the same domain as Penpot
-const pluginBase = "/plugins/chart/";
+// Base path is injected at build time via PLUGIN_BASE (default "/", "/penpot_chart/" on GitHub Pages)
+const pluginBase = typeof __PLUGIN_BASE__ !== "undefined" ? __PLUGIN_BASE__ : "/";
 penpot.ui.open("Penpot Chart", `${pluginBase}index.html?theme=${penpot.theme}`, {
     width: 360,
-    height: 900,
+    height: 760,
 });
 
 // Sync theme when Penpot switches light/dark
@@ -91,7 +93,7 @@ function buildFromSpec(spec: ChartSpec): ChartOp[] {
 penpot.ui.onMessage<PluginMessage>((message) => {
     if (message.kind === "generate" || message.kind === "update") {
         // Wrap entire chart operation in a single undo block (#25)
-        let undoBlockId: symbol | undefined;
+        let undoBlockId: ReturnType<typeof penpot.history.undoBlockBegin> | undefined;
         try {
             undoBlockId = penpot.history.undoBlockBegin();
         } catch (_) {
@@ -130,14 +132,14 @@ penpot.ui.onMessage<PluginMessage>((message) => {
 
                         // Capture rotation
                         try {
-                            if (oldGroup.rotation && oldGroup.rotation !== 0) {
+                            if (typeof oldGroup.rotation === "number" && oldGroup.rotation !== 0) {
                                 oldRotation = oldGroup.rotation;
                             }
                         } catch (_) {}
 
-                        // Capture opacity (default is 1)
+                        // Capture opacity (default is 1; ignore "mixed"/null returned by groups with Bounds rect)
                         try {
-                            if (oldGroup.opacity !== undefined && oldGroup.opacity !== 1) {
+                            if (typeof oldGroup.opacity === "number" && oldGroup.opacity >= 0 && oldGroup.opacity < 1) {
                                 oldOpacity = oldGroup.opacity;
                             }
                         } catch (_) {}
@@ -180,7 +182,7 @@ penpot.ui.onMessage<PluginMessage>((message) => {
 
                         // Capture grid guides
                         try {
-                            if (oldGroup.grids?.length > 0) oldGrids = oldGroup.grids;
+                            if ((oldGroup as any).grids?.length > 0) oldGrids = (oldGroup as any).grids;
                         } catch (_) {}
 
                         // Read old spec (for data count, text comparison, and saved dimensions)
@@ -267,7 +269,7 @@ penpot.ui.onMessage<PluginMessage>((message) => {
             // Store spec on the created group for future editing
             if (result.group) {
                 result.group.setPluginData("chart-spec", JSON.stringify(spec));
-                result.group.setPluginData("chart-version", "1.9.4");
+                result.group.setPluginData("chart-version", "1.11.0");
 
 
                 // Restore rotation
@@ -321,6 +323,23 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                     const newGroupX = result.group.x || 0;
                     const newGroupY = result.group.y || 0;
 
+                    // Only restore saved text (dx, dy) offsets when the chart's layout geometry is unchanged
+                    // so adding/removing a title, legend, labels, or switching chart/bar modes never causes overlaps.
+                    const layoutUnchanged = Boolean(
+                        oldSpecData &&
+                        oldSpecData.type === spec.type &&
+                        oldSpecData.width === spec.width &&
+                        oldSpecData.height === spec.height &&
+                        Boolean(oldSpecData.title) === Boolean(spec.title) &&
+                        Boolean(oldSpecData.showLegend) === Boolean(spec.showLegend) &&
+                        Boolean(oldSpecData.showLabels) === Boolean(spec.showLabels) &&
+                        Boolean(oldSpecData.showGridValues) === Boolean(spec.showGridValues) &&
+                        oldSpecData.barMode === spec.barMode &&
+                        Boolean(oldSpecData.horizontalBar) === Boolean(spec.horizontalBar) &&
+                        oldSpecData.donutThickness === spec.donutThickness &&
+                        oldSpecData.startAngle === spec.startAngle
+                    );
+
                     function restoreTexts(parent: any, prefix: string) {
                         const kids = parent.children;
                         if (!kids) return;
@@ -334,9 +353,11 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                                 const key = prefix ? `${prefix}/${child.name}` : child.name;
                                 const saved = textOverrides.get(key);
                                 if (saved) {
-                                    // Restore position (apply saved offset from group origin)
-                                    child.x = newGroupX + saved.dx;
-                                    child.y = newGroupY + saved.dy;
+                                    // Restore position only if chart layout geometry did not change
+                                    if (layoutUnchanged) {
+                                        child.x = newGroupX + saved.dx;
+                                        child.y = newGroupY + saved.dy;
+                                    }
 
                                     // Restore custom text content if user edited it in Penpot
                                     try {
@@ -375,19 +396,11 @@ penpot.ui.onMessage<PluginMessage>((message) => {
                                         if (text.length > 0) {
                                             const range = child.getRange(0, text.length);
                                             if (range && saved.fontId) {
-                                                (range as any).fontId = saved.fontId;
-                                                if (saved.fontFamily) (range as any).fontFamily = saved.fontFamily;
-                                                // Find matching variant
-                                                const font = penpot.fonts.all.find((f: any) => f.fontId === saved.fontId);
-                                                if (font && font.variants && saved.fontWeight) {
-                                                    const variant = font.variants.find((v: any) => String(v.fontWeight) === saved.fontWeight);
-                                                    if (variant) (range as any).fontVariantId = variant.fontVariantId || variant.id;
-                                                }
+                                                applyFontVariant(range, saved.fontId, saved.fontWeight || "400");
                                             }
-                                            if (range && saved.fontWeight) (range as any).fontWeight = saved.fontWeight;
                                             if (range && saved.fontSize) (range as any).fontSize = saved.fontSize;
                                             if (range && saved.fillColor) {
-                                                try { (range as any).fills = [{ color: saved.fillColor, opacity: 1 }]; } catch (_) {}
+                                                try { (range as any).fills = [{ fillColor: saved.fillColor, fillOpacity: 1 }]; } catch (_) {}
                                             }
                                         }
                                     } catch (_) {}
@@ -433,6 +446,43 @@ penpot.ui.onMessage<PluginMessage>((message) => {
         }
     }
 });
+
+/**
+ * Resolve and apply a valid font + weight variant supported by Penpot's loaded font catalog.
+ * Prevents Penpot validation errors when a requested weight (e.g. 600) is unavailable for the font.
+ */
+function applyFontVariant(range: any, requestedFontId: string | undefined, requestedWeight: string) {
+    const allFonts: any[] = penpot.fonts?.all || [];
+    let font = requestedFontId ? allFonts.find((f: any) => f.fontId === requestedFontId) : undefined;
+    if (!font) {
+        font = allFonts.find((f: any) => String(f.name || "").toLowerCase().includes("source sans")) || allFonts[0];
+    }
+    if (!font) return;
+
+    const variants: any[] = Array.isArray(font.variants) ? font.variants : [];
+    const targetNum = parseInt(requestedWeight, 10) || 400;
+    const normalVariants = variants.filter((v: any) => !v.fontStyle || v.fontStyle === "normal");
+    const pool = normalVariants.length > 0 ? normalVariants : variants;
+
+    let chosen = pool.find((v: any) => String(v.fontWeight) === String(requestedWeight));
+    if (!chosen && pool.length > 0) {
+        chosen = pool.reduce((best: any, v: any) => {
+            const bestDiff = Math.abs((parseInt(String(best.fontWeight), 10) || 400) - targetNum);
+            const curDiff = Math.abs((parseInt(String(v.fontWeight), 10) || 400) - targetNum);
+            return curDiff < bestDiff ? v : best;
+        }, pool[0]);
+    }
+
+    try { range.fontId = font.fontId; } catch (_) {}
+    try { if (font.fontFamily) range.fontFamily = font.fontFamily; } catch (_) {}
+    if (chosen) {
+        try {
+            const vid = chosen.fontVariantId || chosen.id;
+            if (vid) range.fontVariantId = vid;
+        } catch (_) {}
+        try { range.fontWeight = String(chosen.fontWeight); } catch (_) {}
+    }
+}
 
 /**
  * Execute chart operations against the Penpot API.
@@ -517,26 +567,13 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
                             const range = shape.getRange(0, op.text.length);
                             if (range) {
                                 if (op.fontSize) (range as any).fontSize = op.fontSize;
-                                // Use per-element fontWeight, fallback to spec-level fontWeight
-                                const weight = op.fontWeight || specFontWeight || "400";
-                                (range as any).fontWeight = weight;
                                 // Apply text alignment
                                 if (op.align) {
                                     try { (range as any).textAlign = op.align; } catch (_) {}
                                 }
-                                // Apply font family from spec
-                                if (fontId) {
-                                    (range as any).fontId = fontId;
-                                    const font = penpot.fonts.all.find((f: any) => f.fontId === fontId);
-                                    if (font) (range as any).fontFamily = font.fontFamily;
-                                    // Find matching variant for this weight
-                                    if (font && font.variants) {
-                                        const variant = font.variants.find((v: any) => String(v.fontWeight) === weight);
-                                        if (variant) {
-                                            (range as any).fontVariantId = variant.fontVariantId || variant.id;
-                                        }
-                                    }
-                                }
+                                // Resolve font + nearest supported weight variant (avoids invalid :fontWeight errors)
+                                const weight = op.fontWeight || specFontWeight || "400";
+                                applyFontVariant(range, fontId, weight);
                                 if (op.color) {
                                     range.fills = [{ fillColor: op.color, fillOpacity: 1 }];
                                 }
@@ -664,7 +701,7 @@ function executeOps(ops: ChartOp[], chartW: number, chartH: number, chartName: s
     // Center viewport only for new charts, not updates (#24)
     if (!isUpdate) {
         try {
-            penpot.viewport.center = { x: offsetX + chartW / 2, y: chartH / 2 };
+            penpot.viewport.center = { x: offsetX + chartW / 2, y: offsetY + chartH / 2 };
         } catch (_) { }
     }
 

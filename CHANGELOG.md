@@ -2,6 +2,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.11.0] - 2026-12-03
+
+### Added
+- Native Penpot Design System UI built directly on `@penpot/plugin-styles` (`Work Sans`, Dark `#18181a` + Mint `#7efff5` and Light `#ffffff` + Violet `#6911d4`, live `themechange` support)
+- Parameterized `PLUGIN_BASE` build pipeline (`vite.config.ts` + `scripts/generate-manifest.mjs` + `.github/workflows/pages.yml`) for GitHub Pages (`/penpot_chart/`), localhost (`/`), and self-hosted Penpot subpaths
+- Cohesive Matte Clay 3D visual identity (`public/icon.png`, `assets/icon-400.png`, `assets/cover-1390x724.png`) and Penpot Plugin Hub submission package (`assets/screenshots/`, `doc/store-submission.md`)
+- `npm run typecheck` script (`tsc --noEmit`) and project docs (`doc/architecture.md`, `STATUS.md`)
+
+### Changed
+- Replaced emoji action icons (`Random`, `Paste CSV`, `Delete preset`) with monochrome inline SVG icons matching Penpot's native inspector
+- Upgraded primary CTA button contrast across Dark/Light themes and distinct amber/gold styling in Smart Update mode
+- Adjusted default panel height to `760px` with full-height scrollable inspector body and sticky `W × H` + CTA footer
+
+### Fixed
+- Fixed accordion squishing inside the scrollable flex panel (`flex-shrink: 0` on `.section` and `.accordion`)
+- Fixed Penpot `:fontWeight` validation errors by resolving the nearest supported weight variant from `penpot.fonts.all` before assigning `fontVariantId`/`fontWeight`
+- Fixed Penpot `:opacity` validation error during Smart Update caused by non-numeric `"mixed"` group opacity
+- Fixed Smart Update text position restoration overriding legend/axis positions when layout geometry changes (such as adding a Title to Donut or switching Bar to Grouped with Legend)
+- Fixed direct CSV paste into the data table throwing a `ReferenceError` for block-scoped `pendingCsvData` / `renderCsvPreview`
+- Fixed new chart viewport Y-centering (`offsetY + chartH / 2`) and added missing `group: "Labels"` on Stacked Bar labels
+
 ## [1.10.3] — 2026-03-23
 
 ### Fixed

@@ -25,6 +25,8 @@ let currentPalette = PALETTES[0].name;
 let currentColors: string[] = [...PALETTES[0].colors];
 let isCustom = false;
 let editGroupId: string | null = null;  // non-null = editing an existing chart
+let pendingCsvData: DataPoint[] = [];
+let pendingCsvSeriesNames: string[] = [];
 
 // ─── User presets (localStorage) ──────────────
 const PRESET_KEY = "penpot-chart-presets";
@@ -182,10 +184,6 @@ function init() {
         setTimeout(() => doParse(), 50); // small delay for paste value to populate
     });
 
-    // Pending CSV data (shown in preview, applied on confirm)
-    let pendingCsvData: DataPoint[] = [];
-    let pendingCsvSeriesNames: string[] = [];
-
     function doParse() {
         const area = $("paste-area") as HTMLTextAreaElement;
         const parsed = parseData(area.value);
@@ -196,49 +194,6 @@ function init() {
             area.style.display = "none";
             $("btn-parse").style.display = "none";
         }
-    }
-
-    function renderCsvPreview(parsed: ParseResult) {
-        const preview = $("csv-preview");
-        const thead = $("csv-preview-thead") as HTMLTableSectionElement;
-        const tbody = $("csv-preview-tbody") as HTMLTableSectionElement;
-        const count = $("csv-preview-count");
-
-        thead.innerHTML = "";
-        tbody.innerHTML = "";
-
-        const isMulti = parsed.data.some(dp => dp.values && dp.values.length > 1);
-        const seriesCount = isMulti ? Math.max(...parsed.data.map(dp => dp.values?.length ?? 1)) : 1;
-
-        // Header
-        const hr = document.createElement("tr");
-        hr.innerHTML = `<th>Label</th>`;
-        if (isMulti) {
-            for (let s = 0; s < seriesCount; s++) {
-                hr.innerHTML += `<th>${parsed.seriesNames?.[s] || `S${s + 1}`}</th>`;
-            }
-        } else {
-            hr.innerHTML += `<th>Value</th>`;
-        }
-        thead.appendChild(hr);
-
-        // Rows
-        parsed.data.forEach((dp) => {
-            const tr = document.createElement("tr");
-            let cells = `<td>${dp.label}</td>`;
-            if (isMulti && dp.values) {
-                for (let s = 0; s < seriesCount; s++) {
-                    cells += `<td>${dp.values[s] ?? 0}</td>`;
-                }
-            } else {
-                cells += `<td>${dp.value}</td>`;
-            }
-            tr.innerHTML = cells;
-            tbody.appendChild(tr);
-        });
-
-        count.textContent = `${parsed.data.length} rows`;
-        preview.style.display = "block";
     }
 
     // CSV Preview: Apply
@@ -468,6 +423,47 @@ function updateDesignControls(type: ChartType) {
 
     // Show + Series / + Stack for multi-series chart types
     updateSeriesButtons(type);
+}
+
+function renderCsvPreview(parsed: ParseResult) {
+    const preview = $("csv-preview");
+    const thead = $("csv-preview-thead") as HTMLTableSectionElement;
+    const tbody = $("csv-preview-tbody") as HTMLTableSectionElement;
+    const count = $("csv-preview-count");
+
+    thead.innerHTML = "";
+    tbody.innerHTML = "";
+
+    const isMulti = parsed.data.some(dp => dp.values && dp.values.length > 1);
+    const seriesCount = isMulti ? Math.max(...parsed.data.map(dp => dp.values?.length ?? 1)) : 1;
+
+    const hr = document.createElement("tr");
+    hr.innerHTML = `<th>Label</th>`;
+    if (isMulti) {
+        for (let s = 0; s < seriesCount; s++) {
+            hr.innerHTML += `<th>${parsed.seriesNames?.[s] || `S${s + 1}`}</th>`;
+        }
+    } else {
+        hr.innerHTML += `<th>Value</th>`;
+    }
+    thead.appendChild(hr);
+
+    parsed.data.forEach((dp) => {
+        const tr = document.createElement("tr");
+        let cells = `<td>${dp.label}</td>`;
+        if (isMulti && dp.values) {
+            for (let s = 0; s < seriesCount; s++) {
+                cells += `<td>${dp.values[s] ?? 0}</td>`;
+            }
+        } else {
+            cells += `<td>${dp.value}</td>`;
+        }
+        tr.innerHTML = cells;
+        tbody.appendChild(tr);
+    });
+
+    count.textContent = `${parsed.data.length} rows`;
+    preview.style.display = "block";
 }
 
 function renderDataTable() {

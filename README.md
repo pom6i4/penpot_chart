@@ -1,63 +1,61 @@
 # Penpot Chart
 
-> Create beautiful, fully editable charts directly on your Penpot canvas.
+> Create editable native charts directly on your Penpot canvas — Donut/Pie, Bar, Line, Area, Radar, Mixed, and Scatter — from manual data, random samples, or CSV/JSON paste.
 
-![License](https://img.shields.io/badge/license-MIT-blue)
-![Version](https://img.shields.io/badge/version-1.10.3-green)
-![Penpot](https://img.shields.io/badge/Penpot-plugin-teal)
+<p align="center">
+  <img src="assets/cover-1390x724.png" alt="Penpot Chart Cover" width="760" />
+</p>
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Version](https://img.shields.io/badge/version-1.11.0-0d9488)](CHANGELOG.md)
+[![Penpot](https://img.shields.io/badge/Penpot-Plugin-7efff5?labelColor=18181a)](https://penpot.app/plugins)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178c6)](tsconfig.json)
+[![Zero Deps](https://img.shields.io/badge/runtime%20deps-0-16a34a)](package.json)
 
 ## Features
 
-- **7 chart types** — Donut/Pie, Bar, Line, Area, Radar, Mixed, Scatter
-- **Native Penpot elements** — charts are real shapes (rectangles, texts, SVG paths), not images
-- **Update in place** — select an existing chart, tweak settings, click Update
-- **Organized settings panels** — 6 accordion groups in logical order: Chart Shape → Display → Color → Stroke → Grid → Font
-- **Per-type design controls** — each chart type has its own accordion with relevant sliders
-- **Up to 10 data segments** — palettes, labels, and random generators all support 10 segments
-- **Independent H/V grid** — separate horizontal and vertical grid toggles with individual line counts and shared color picker
-- **Stroke settings** — configurable stroke color and width for Bar, Line, Area, Mixed
-- **Corner radius as %** — percentage-based rounding (0–100% of max possible)
-- **Smooth curves** — monotone cubic interpolation (Fritsch–Carlson), no overshooting
-- **Flexible data input** — manual editing, random data, CSV / JSON paste with auto-parse on paste
-- **Custom palettes** — pick any color with a color picker, save presets
-- **8 built-in palettes** — Default, Pastel, Vivid, Ocean, Sunset, Monochrome, Corporate, Neon
-- **6 font families** — Source Sans Pro, Inter, Roboto, Open Sans, Noto Sans, Montserrat
-- **Light / Dark theme** — follows Penpot theme in real time
-- **Zero runtime dependencies**
+- **7 chart types** — Donut/Pie, Bar (Single, Stacked, Grouped, Stacked+Grouped, Horizontal, Floating), Line (Smooth, Stepped, Dashed), Area (Smooth, Stacked, Gradient Fill), Radar, Mixed (Bar + Line), and Scatter
+- **100% native Penpot shapes** — every chart is built from real editable shapes (rectangles, text layers, SVG vector paths) organized into structured layer sub-groups (`Grid`, `Bars`/`Data`/`Segments`, `Center`, `Values`, `Labels`, `Legend`, `Title`)
+- **Smart Update in place** — select an existing chart group to load its settings automatically and update it in place while preserving position, rotation, opacity, blend mode, shadows, blur, constraints, custom group name, hidden sub-groups, custom text edits, and canvas resize refits
+- **Native Penpot UI** — built directly on `@penpot/plugin-styles` (`Work Sans`, Dark `#18181a` + Mint `#7efff5` and Light `#ffffff` + Violet `#6911d4`) with live `themechange` synchronization
+- **Flexible data input** — manual table editing, multi-series columns (`+ Series` / `− Series`), random sample generator, and CSV/TSV/JSON paste with preview table
+- **Palettes & Typography** — 8 built-in palettes (Default, Pastel, Vivid, Ocean, Sunset, Monochrome, Corporate, Neon), custom color swatches with local presets, and live Penpot font catalog with automatic weight variant resolution
+- **Zero runtime dependencies** — runs 100% client-side with zero external network calls
 
 ## Screenshots
 
-| Donut | Bar | Line |
+| Donut (Dark Theme) | Grouped Bar (Dark Theme) | Smooth Area (Light Theme) |
 |:---:|:---:|:---:|
-| ![Donut](doc/images/donut.png) | ![Bar](doc/images/bar.png) | ![Line](doc/images/line.png) |
-
-| Area | Radar |
-|:---:|:---:|
-| ![Area](doc/images/area.png) | ![Radar](doc/images/radar.png) |
+| ![Donut Dark](assets/screenshots/01-donut-dark.png) | ![Grouped Bar Dark](assets/screenshots/02-bar-dark.png) | ![Smooth Area Light](assets/screenshots/03-area-light.png) |
 
 ## Installation
 
-### From Penpot Plugin Hub
+### From Penpot Plugin Hub / GitHub Pages
 
-*(Coming soon — pending submission to the [Penpot Plugin Hub](https://penpot.app/penpothub))*
+1. Open any file in Penpot
+2. Open **Plugin Manager** (`Ctrl+Alt+P` / Plugins menu)
+3. Paste the hosted manifest URL:
 
-Once published, you'll be able to install it directly from **Plugin Manager** inside Penpot.
+```text
+https://pom6i4.github.io/penpot_chart/manifest.json
+```
+
+4. Click **Install** → **Allow** → **Open**
 
 ### Self-hosted Penpot
 
-If you run your own Penpot instance, you can host the plugin on the same server:
+Because Penpot resolves `manifest.json` (`code`, `icon`) and `penpot.ui.open(...)` relative to the host origin, pass your subpath via `PLUGIN_BASE` at build time:
 
-1. Build the plugin: `npm run build`
-2. Copy the contents of `dist/` to a directory served by your web server (e.g. `/var/www/app/plugins/chart/`)
-3. Make sure `manifest.json` is accessible at a public URL
-4. In Penpot → **Plugin Manager** (🧩) → paste your manifest URL (e.g. `https://your-penpot-server.com/plugins/chart/manifest.json`)
-5. Click **Install** → **Allow** → **Open**
+```bash
+npm ci
+PLUGIN_BASE=/plugins/chart/ npm run build
+```
 
-> **Updating:** After deploying a new version, users must uninstall the plugin (🗑️) in Plugin Manager and reinstall it. The manifest and sandbox code are cached at install time.
+Deploy the contents of `dist/` to `/plugins/chart/` on your web server and install `https://your-penpot-domain.example/plugins/chart/manifest.json` in Plugin Manager.
 
-> **Note:** Penpot's internal nginx may redirect `.json` files with a 301. If `manifest.json` returns a redirect, add a dedicated nginx location block for it. See [deployment notes](doc/DEPLOYMENT.md) for details.
+> **Updating:** After deploying a new version, uninstall and reinstall the plugin in Penpot's Plugin Manager so the updated manifest and sandbox bundle are reloaded.
 
-### Local development
+### Local Development
 
 ```bash
 git clone https://github.com/pom6i4/penpot_chart.git
@@ -66,184 +64,57 @@ npm install
 npm run serve
 ```
 
-In Penpot → **Plugin Manager** → paste `http://localhost:4401/manifest.json` → **Install** → **Allow** → **Open**
+In Penpot → **Plugin Manager** → paste `http://localhost:4401/manifest.json` → **Install** → **Allow** → **Open**.
 
 ## Quick Start
 
-1. Open the plugin from Penpot's Plugin Manager
-2. Pick a chart type (Donut, Bar, Line, Area, Radar, Mixed, Scatter)
-3. Enter data manually, click **Random** for sample data, or paste CSV/JSON (auto-parsed on paste)
-4. Customize palette, toggle labels/values/legend/grid
-5. Adjust design controls (Ring Thickness, Bar Width, Line Width, etc.)
-6. Click **Create Chart** — chart appears on canvas as grouped native shapes
+1. Open **Penpot Chart** from Plugin Manager
+2. Choose a chart type (`Donut`, `Bar`, `Line`, `Area`, `Radar`, `Mixed`, `Scatter`)
+3. Edit the table manually, click **Random**, or click **Paste CSV** (auto-parses CSV/TSV/JSON with a preview table)
+4. Expand any inspector accordion (`Shape`, `Display`, `Color`, `Stroke`, `Grid`, `Font`) to customize styling
+5. Set dimensions (`W × H`) and click **Create Chart**
 
-### Update an existing chart
+### Updating an Existing Chart
 
-1. Select a chart group on canvas
-2. Plugin loads its settings automatically
-3. Modify anything → click **Update Chart**
-4. Selection stays — keep editing and updating as needed
-5. To create a **new** chart — click empty canvas to deselect, then Generate
+1. Select any `Chart: ...` group on the canvas — the plugin automatically loads its saved spec and switches the CTA to **Update Chart**
+2. Adjust data or visual settings and click **Update Chart**
+3. To create a separate chart, click empty canvas to deselect and click **Create Chart**
 
-**Smart Update** preserves manual edits:
-- **Scale** — if you resized the chart group, the new chart keeps those dimensions
-- **Rotation** — any rotation applied to the group is preserved
-- **Hidden sub-groups** — if you hid Legend, Grid, or Title, they stay hidden after Update
-- **Text positions** — manually moved labels, values, and title keep their positions (when data count unchanged)
-- **Fonts** — custom font family, weight, and size on text elements are preserved
-- **Text color** — custom fill color on text elements is preserved
-- **Opacity** — group opacity is preserved
-- **Blend mode** — non-normal blend modes are preserved
-- **Shadow & blur** — drop shadows and blur effects on the group are preserved
-- **Group name** — if you renamed the chart group, the custom name is kept
-- **Constraints** — responsive constraints (center, scale, stretch) are preserved
-- **Export settings** — configured PNG/SVG/PDF exports are preserved
-- **Grid guides** — grid/layout guides on the group are preserved
-
-## Chart Types
-
-### Donut / Pie
-
-Ring chart with customizable thickness (100% = solid pie) and start angle.
-
-| Control | Range | Description |
-|---------|-------|-------------|
-| Ring Thickness | 10–100% | Ring width. 100% = solid pie |
-
-| Corner Radius | 0–100% | Segment corner rounding (% of max possible) |
-| Start Angle | 0–360° | Rotation offset (15° steps) |
-
-### Bar
-
-Vertical bar chart with labels, values, and optional grid. Supports single, stacked, and grouped modes for multi-series data.
-
-| Control | Range | Description |
-|---------|-------|-------------|
-| Mode | Single / Stacked / Grouped / Stacked+Grouped | Bar chart sub-type |
-| Group Size | 2–10 | Series per stacked group (Stacked+Grouped only) |
-| Bar Width | 10–100% | Bar width (% of slot width) |
-| Bar Gap | 0–50% | Gap between bars |
-| Corner Radius | 0–100% | Bar corner rounding. 100% = pill shape |
-| Horizontal | on/off | Flip bars to horizontal orientation |
-| Floating | on/off | Floating bar mode |
-
-### Line
-
-Line chart with data points and optional curve smoothing.
-
-| Control | Range | Description |
-|---------|-------|-------------|
-| Line Width | 1–128 | Stroke thickness |
-| Point Size | 0–128 | Data point radius (0 = hidden) |
-| Smooth Curve | on/off | Monotone cubic interpolation (no overshooting) |
-| Stepped | Off / Before / After / Middle | Stepped line mode |
-| Dash | Solid / Dashed / Dotted / Dash-Dot | Line dash style |
-
-### Area
-
-Filled area chart — like Line, but with a colored fill under the curve.
-
-| Control | Range | Description |
-|---------|-------|-------------|
-| Line Width | 1–128 | Stroke thickness |
-| Fill Opacity | 0–100% | Fill transparency |
-| Smooth Curve | on/off | Monotone cubic interpolation |
-| Stacked | on/off | Stack multiple area series |
-| Gradient Fill | on/off | Gradient from solid to transparent |
-| Dash | Solid / Dashed / Dotted / Dash-Dot | Line dash style |
-
-### Radar
-
-Spider/radar chart for multi-axis data comparison.
-
-| Control | Range | Description |
-|---------|-------|-------------|
-| Line Width | 1–128 | Stroke thickness |
-| Point Size | 0–128 | Data point radius |
-| Fill Opacity | 0–100% | Fill transparency |
-| Grid Levels | 2–8 | Number of concentric rings |
-
-### Mixed
-
-Combines bar and line series on the same chart.
-
-| Control | Range | Description |
-|---------|-------|-------------|
-| Line Width | 1–128 | Line series stroke thickness |
-| Point Size | 0–128 | Data point radius |
-
-### Scatter
-
-Displays data as individual points (dots). No connecting lines.
-
-| Control | Range | Description |
-|---------|-------|-------------|
-| Point Size | 1–128 | Dot radius |
-
-### Common controls
-
-**Display** (all types): Title, Labels, Values, Legend toggles. Grid / Grid Values / Center Total filtered per chart type.
-
-**Grid** (Bar, Line, Area, Radar, Mixed, Scatter):
-
-| Control | Description |
-|---------|-------------|
-| Horizontal | Toggle + line count (1–20) |
-| Vertical | Toggle + line count (1–20) |
-| Grid Color | Shared color picker (default `#888888`) |
-
-**Stroke** (Bar, Line, Area, Mixed):
-
-| Control | Description |
-|---------|-------------|
-| Stroke Width | Outline width (0–10, 0 = no stroke) |
-| Stroke Color | Outline color |
-
-**Font** (all types):
-
-| Control | Description |
-|---------|-------------|
-| Font Size | Base font size (8–24px) |
-| Weight | Regular, Semi-Bold, Bold |
-| Family | Source Sans Pro, Inter, Roboto, Open Sans, Noto Sans, Montserrat |
-
-## Data Import
+## Data Import Formats
 
 | Format | Example |
-|--------|---------|
-| **CSV (2-col)** | `Alpha, 34` (comma / tab / semicolon separated) |
-| **CSV (multi)** | `Label, 2024, 2025, 2026` (auto-detects multi-series for stacked/grouped) |
+|---|---|
+| **CSV (2 columns)** | `Alpha, 34` (comma, tab, or semicolon separated) |
+| **CSV (multi-series)** | `Label, Q1, Q2, Q3` (auto-detects multi-series for Bar, Line, Area, Radar, Mixed, Scatter) |
 | **JSON** | `[{"label":"A","value":10},{"label":"B","value":20}]` |
-| **Direct paste** | Ctrl+V tabular data directly into the data table |
-| **Manual** | Add/edit/delete rows in the data table |
+| **Direct table paste** | Paste spreadsheet cells directly into the data table |
 
-## Output Structure
+## Output Layer Structure
 
-Charts are created as **grouped native Penpot shapes**:
-
-```
-Chart: donut
+```text
+Chart: Quarterly Mix
 ├── Title
-├── Segments
-│   ├── Segment: Alpha
-│   ├── Segment: Beta
-│   └── ...
+├── Legend
+├── Labels
 ├── Values
 ├── Center
-└── Legend
+├── Segments / Bars / Data
+├── Grid
+└── Bounds
 ```
 
-All elements are standard Penpot objects — change colors, edit text, move, scale, export to PNG/SVG.
+## Architecture & Docs
+
+- [Architecture Overview](doc/architecture.md)
+- [Penpot Plugin Hub Submission Guide](doc/store-submission.md)
+- [Status & Roadmap](STATUS.md)
+- [Changelog](CHANGELOG.md)
 
 ## Tech Stack
 
-- TypeScript
-- Vite (dual build: UI bundle + IIFE sandbox plugin)
-- Penpot Plugin API
-
-## Contributing
-
-Pull requests and issues are welcome! Please open an issue first to discuss what you'd like to change.
+- TypeScript 5.8 (strict mode)
+- Vite 6 (dual build: UI bundle + IIFE sandbox `plugin.js`)
+- `@penpot/plugin-types` & `@penpot/plugin-styles`
 
 ## Author
 
@@ -251,4 +122,4 @@ Pull requests and issues are welcome! Please open an issue first to discuss what
 
 ## License
 
-[MIT](LICENSE) — free to use, modify, and distribute.
+[MIT](LICENSE)
