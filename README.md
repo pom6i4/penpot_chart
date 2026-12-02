@@ -24,9 +24,17 @@
 
 ## Screenshots
 
-| Donut (Dark Theme) | Grouped Bar (Dark Theme) | Smooth Area (Light Theme) |
-|:---:|:---:|:---:|
-| ![Donut Dark](assets/screenshots/01-donut-dark.png) | ![Grouped Bar Dark](assets/screenshots/02-bar-dark.png) | ![Smooth Area Light](assets/screenshots/03-area-light.png) |
+| Donut (Dark Theme) | Grouped Bar (Dark Theme) |
+|:---:|:---:|
+| ![Donut Dark](assets/screenshots/01-donut-dark.png) | ![Grouped Bar Dark](assets/screenshots/02-bar-dark.png) |
+
+| Smooth Line (Dark Theme) | Multi-Series Radar (Dark Theme) |
+|:---:|:---:|
+| ![Smooth Line Dark](assets/screenshots/03-line-dark.png) | ![Radar Dark](assets/screenshots/04-radar-dark.png) |
+
+| Smooth Gradient Area (Light Theme) |
+|:---:|
+| ![Smooth Area Light](assets/screenshots/05-area-light.png) |
 
 ## Installation
 

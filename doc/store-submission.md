@@ -29,6 +29,8 @@ This document contains all metadata and assets required to publish **Penpot Char
 |---|---|---|
 | Hub Icon | `assets/icon-400.png` | `400 × 400 px` PNG |
 | Hub Cover | `assets/cover-1390x724.png` | `1390 × 724 px` PNG |
-| Screenshot 1 | `assets/screenshots/01-donut-dark.png` | Donut + Smart Update (Dark theme) |
-| Screenshot 2 | `assets/screenshots/02-bar-dark.png` | Grouped Bar multi-series (Dark theme) |
-| Screenshot 3 | `assets/screenshots/03-area-light.png` | Smooth Area + Gradient Fill (Light theme) |
+| Screenshot 1 | `assets/screenshots/01-donut-dark.png` | Donut chart (Dark theme, canvas-only) |
+| Screenshot 2 | `assets/screenshots/02-bar-dark.png` | Grouped Bar multi-series (Dark theme, canvas-only) |
+| Screenshot 3 | `assets/screenshots/05-area-light.png` | Smooth Gradient Area (Light theme, canvas-only) |
+| Additional 4 | `assets/screenshots/03-line-dark.png` | Multi-series smooth Line chart (Dark theme) |
+| Additional 5 | `assets/screenshots/04-radar-dark.png` | Multi-series Radar chart (Dark theme) |
